@@ -26,6 +26,12 @@ jobs:
           sudo xcode-select -s "$XCODE/Contents/Developer"
           xcodebuild -version
 
+      - name: Build FilePickerFixer
+        run: |
+          if ! make -C FilePickerFixer build/FilePickerFixer.dylib CFLAGS="-fobjc-arc -Os -Wall"; then
+            echo "::warning::FilePickerFixer failed to build, the file picker fix will be unavailable"
+          fi
+
       - name: Build
         run: make Ksign
 

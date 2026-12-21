@@ -46,6 +46,7 @@ $(SCHEMES): deps
 	codesign --force --sign - --timestamp=none "$(STAGE)/Payload/$@.app"
 
 	cp deps/* "$(STAGE)/Payload/$@.app/" || true
+	cp FilePickerFixer/build/FilePickerFixer.dylib "$(STAGE)/Payload/$@.app/FilePickerFixer.fpf" 2>/dev/null || true
 
 	rm -rf "$(STAGE)/Payload/$@.app/_CodeSignature"
 	ln -sf "$(STAGE)/Payload" Payload

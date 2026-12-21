@@ -70,7 +70,7 @@ final class ThemeManager: ObservableObject {
 		return bars
 	}
 
-	/// Smooth gradient image
+	/// Gradient image
 	static func stripeImage(_ colors: [UIColor], size: CGSize, vertical: Bool) -> UIImage? {
 		guard colors.count > 1 else { return nil }
 		let renderer = UIGraphicsImageRenderer(size: size)

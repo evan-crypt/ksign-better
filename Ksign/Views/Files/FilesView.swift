@@ -195,9 +195,10 @@ struct FilesView: View {
                     swipeActions(for: file)
                 }
                 .compatMatchedTransitionSource(id: file.url.absoluteString, ns: _namespace)
+                .nbThemedRow()
             }
         }
-        .nbThemedBackground()
+        .nbThemedBackground(plain: true)
         .listStyle(.plain)
         .environment(\.editMode, $viewModel.isEditMode)
         .navigationDestination(isPresented: Binding(

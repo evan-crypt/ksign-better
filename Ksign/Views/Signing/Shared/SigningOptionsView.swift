@@ -12,6 +12,7 @@ import NimbleViews
 struct SigningOptionsView: View {
     @Binding var options: Options
     var temporaryOptions: Options?
+    @AppStorage(FilePickerFix.key) private var _filePickerFix: Bool = true
     
     // MARK: Body
     var body: some View {
@@ -69,6 +70,15 @@ struct SigningOptionsView: View {
                         temporaryValue: temporaryOptions?.onlyModify
                 )
             }
+        }
+        
+        NBSection(.localized("File Picker Fix")) {
+            Toggle(isOn: $_filePickerFix) {
+                Label(.localized("Fix File Picker"), systemImage: "doc.badge.gearshape")
+            }
+            .disabled(!FilePickerFix.isAvailable)
+        } footer: {
+            Text(.localized("Adds FilePickerFixer to signed apps so the Files picker works when the certificate's app ID doesn't match the app's bundle ID. It does nothing in apps where they already match. Folder pickers still won't work in that case."))
         }
         
         NBSection(.localized("App Features")) {

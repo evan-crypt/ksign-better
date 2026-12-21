@@ -193,6 +193,8 @@
 			</array>
 		</dict>
 	</array>
+	<key>NSFaceIDUsageDescription</key>
+	<string>Ksign uses Face ID to lock the app so only you can open it.</string>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>audio</string>

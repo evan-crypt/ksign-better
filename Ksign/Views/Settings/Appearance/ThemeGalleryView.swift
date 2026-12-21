@@ -4,25 +4,45 @@
 //
 
 import SwiftUI
+import NimbleViews
 
 struct ThemeGalleryView: View {
 	@Binding var selection: AppTheme
+	@Namespace private var _ring
 	
 	private let _columns = [GridItem(.adaptive(minimum: 92), spacing: 12)]
 	
 	var body: some View {
 		LazyVGrid(columns: _columns, spacing: 14) {
 			ForEach(AppTheme.allCases) { theme in
-				Button {
-					withAnimation(.snappy) { selection = theme }
-					UIImpactFeedbackGenerator(style: .soft).impactOccurred()
-				} label: {
-					_cell(theme)
-				}
-				.buttonStyle(.plain)
+				_cell(theme)
+					.accessibilityHidden(true)
+					.overlay { _button(theme) }
 			}
 		}
 		.padding(.vertical, 6)
+	}
+	
+	@ViewBuilder
+	private func _button(_ theme: AppTheme) -> some View {
+		GeometryReader { geo in
+			Button {
+				_pick(theme, at: geo.frame(in: .global))
+			} label: {
+				Color.clear.contentShape(Rectangle())
+			}
+			.buttonStyle(.plain)
+			.accessibilityLabel(theme.name)
+			.accessibilityAddTraits(selection == theme ? .isSelected : [])
+		}
+	}
+	
+	private func _pick(_ theme: AppTheme, at frame: CGRect) {
+		guard selection != theme else { return }
+		UIImpactFeedbackGenerator(style: .soft).impactOccurred()
+		ThemeReveal.run(from: CGPoint(x: frame.midX, y: frame.midY)) {
+			NBMotion.run(NBMotion.spring) { selection = theme }
+		}
 	}
 	
 	@ViewBuilder
@@ -41,6 +61,7 @@ struct ThemeGalleryView: View {
 					if isSelected {
 						RoundedRectangle(cornerRadius: 14, style: .continuous)
 							.strokeBorder(Color.accentColor, lineWidth: 3)
+							.matchedGeometryEffect(id: "ring", in: _ring)
 							.padding(-4)
 					}
 				}
@@ -51,6 +72,7 @@ struct ThemeGalleryView: View {
 							.foregroundStyle(.white, Color.accentColor)
 							.font(.title3)
 							.padding(4)
+							.transition(.scale.combined(with: .opacity))
 					}
 				}
 			

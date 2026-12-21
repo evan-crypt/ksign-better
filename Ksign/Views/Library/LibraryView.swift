@@ -24,6 +24,7 @@ struct LibraryView: View {
 
 	@State private var _alertDownloadString: String = "" // for _isDownloadingPresenting
 	@State private var _searchText = ""
+	@State private var _isShown = false
 	@State private var _selectedTab: Int = 0 // 0 for Downloaded, 1 for Signed
 	
 	// MARK: Edit Mode
@@ -101,7 +102,7 @@ struct LibraryView: View {
 							.localized("Downloaded Apps"),
 							secondary: _filteredImportedApps.count.description
 						) {
-							ForEach(_filteredImportedApps, id: \.uuid) { app in
+							ForEach(Array(_filteredImportedApps.enumerated()), id: \.element.uuid) { index, app in
 								LibraryCellView(
 									app: app,
 									selectedInfoAppPresenting: $_selectedInfoAppPresenting,
@@ -111,6 +112,7 @@ struct LibraryView: View {
 									selectedApps: $_selectedApps
 								)
 								.compatMatchedTransitionSource(id: app.uuid ?? "", ns: _namespace)
+								.nbCascade(index, shown: _isShown)
 							}
 						}
 					} else {
@@ -118,7 +120,7 @@ struct LibraryView: View {
 							.localized("Signed Apps"),
 							secondary: _filteredSignedApps.count.description
 						) {
-							ForEach(_filteredSignedApps, id: \.uuid) { app in
+							ForEach(Array(_filteredSignedApps.enumerated()), id: \.element.uuid) { index, app in
 								LibraryCellView(
 									app: app,
 									selectedInfoAppPresenting: $_selectedInfoAppPresenting,
@@ -128,10 +130,20 @@ struct LibraryView: View {
 									selectedApps: $_selectedApps
 								)
 								.compatMatchedTransitionSource(id: app.uuid ?? "", ns: _namespace)
+								.nbCascade(index, shown: _isShown)
 							}
 						}
 					}
 				}
+			}
+			.nbThemedBackground()
+			.animation(NBMotion.isOn ? .snappy : nil, value: _sort)
+			.onAppear {
+				DispatchQueue.main.async { _isShown = true }
+			}
+			.onChange(of: _selectedTab) { _ in
+				_isShown = false
+				DispatchQueue.main.async { _isShown = true }
 			}
 			.searchable(text: $_searchText, placement: .platform())
             .overlay {

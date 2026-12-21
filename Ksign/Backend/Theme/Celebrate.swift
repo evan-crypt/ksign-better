@@ -44,7 +44,7 @@ enum Celebrate {
 	}
 
 	static func confetti() {
-		guard let window = _keyWindow() else { return }
+		guard let window = keyWindow() else { return }
 
 		var colors = ThemeManager.shared.theme.stripes.compactMap { UIColor(themeHex: $0) }
 		if colors.isEmpty {
@@ -90,7 +90,7 @@ enum Celebrate {
 		}
 	}
 
-	private static func _keyWindow() -> UIWindow? {
+	static func keyWindow() -> UIWindow? {
 		let windows = UIApplication.shared.connectedScenes
 			.compactMap { $0 as? UIWindowScene }
 			.flatMap(\.windows)

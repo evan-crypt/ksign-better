@@ -102,6 +102,8 @@ final class SigningHandler: NSObject {
             }
         }
         
+        try FilePickerFix.inject(into: movedAppPath)
+        
         if #available(iOS 19, *) {
             try await _locateMachosAndFixupArm64eSlice(for: movedAppPath)
         }

@@ -10,58 +10,76 @@ import IDeviceSwift
 import NimbleViews
 
 struct InstallProgressView: View {
-	@State private var _isPulsing = false
 	@AppStorage(NBTheme.textKey) private var _themeText: String = ""
 	
 	var app: AppInfoPresentable
 	@ObservedObject var viewModel: InstallerStatusViewModel
 	
-	var body: some View {
-		VStack(spacing: 12) {
-			_appIcon()
-				.scaleEffect(_isPulsing ? 0.85 : 0.81)
-				.animation(
-					.easeInOut(duration: 1.0).repeatForever(autoreverses: true),
-					value: _isPulsing
-				)
-				.onAppear { _isPulsing = true }
+	private var _phase: SignPhase {
+		switch viewModel.status {
+		case .completed(.success): return .done
+		case .completed(.failure), .broken: return .failed
+		default: return .working
 		}
 	}
 	
-	@ViewBuilder
-	private func _appIcon() -> some View {
+	var body: some View {
+		let phase = _phase
+		let colors = Palette.ring(_themeText)
+		
 		ZStack {
-			FRAppIconView(app: app)
-				.opacity(_isPulsing ? 0.2 : 0.2)
-				.frame(width: 54, height: 54)
-				.foregroundStyle(Color.black)
+			_ring(colors)
+				.scaleEffect(phase == .working ? 1 : 0.8)
+				.opacity(phase == .working ? 1 : 0)
 			
-			FRAppIconView(app: app)
-				.frame(width: 54, height: 54)
-				.mask(
-					ZStack {
-						Circle().strokeBorder(Color.white, lineWidth: 4.5)
-						PieShape(progress: viewModel.overallProgress)
-							.scaleEffect(viewModel.isCompleted ? 2.2 : 1)
-							.animation(.smooth, value: viewModel.isCompleted)
-					}
-				)
-				.animation(.smooth, value: viewModel.overallProgress)
-			
-			let colors = NBTheme.colors(_themeText)
-			if colors.count > 1 {
-				Circle()
-					.trim(from: 0, to: viewModel.overallProgress)
-					.stroke(
-						AngularGradient(colors: colors + [colors[0]], center: .center),
-						style: StrokeStyle(lineWidth: 4.5, lineCap: .round)
-					)
-					.rotationEffect(.degrees(-90))
-					.frame(width: 62, height: 62)
-					.opacity(viewModel.isCompleted ? 0 : 1)
-					.animation(.smooth, value: viewModel.overallProgress)
+			if phase == .done, NBMotion.isOn {
+				Burst(colors: colors, size: 66)
 			}
+			
+			_appIcon(phase)
+				.breath(phase == .working)
+				.scaleEffect(phase == .working ? 0.83 : 1)
+				.overlay(alignment: .bottomTrailing) {
+					if phase != .working {
+						ResultBadge(isGood: phase == .done, size: 22)
+							.offset(x: 7, y: 7)
+					}
+				}
 		}
+		.shake(phase == .failed ? 1 : 0)
+		.animation(NBMotion.isOn ? NBMotion.pop : nil, value: phase)
+	}
+	
+	@ViewBuilder
+	private func _ring(_ colors: [Color]) -> some View {
+		ZStack {
+			Circle().stroke(Color.primary.opacity(0.08), lineWidth: 4)
+			Circle()
+				.trim(from: 0, to: viewModel.overallProgress)
+				.stroke(
+					AngularGradient(colors: colors, center: .center),
+					style: StrokeStyle(lineWidth: 4, lineCap: .round)
+				)
+				.rotationEffect(.degrees(-90))
+				.animation(.smooth, value: viewModel.overallProgress)
+		}
+		.frame(width: 66, height: 66)
+	}
+	
+	@ViewBuilder
+	private func _appIcon(_ phase: SignPhase) -> some View {
+		ZStack {
+			FRAppIconView(app: app, size: 54)
+				.opacity(0.2)
+			
+			FRAppIconView(app: app, size: 54)
+				.mask {
+					PieShape(progress: phase == .working ? viewModel.overallProgress : 1)
+						.scaleEffect(phase == .working ? 1.5 : 2.2)
+				}
+				.animation(.smooth, value: viewModel.overallProgress)
+		}
+		.saturation(phase == .failed ? 0.2 : 1)
 	}
 	
 	struct PieShape: Shape {

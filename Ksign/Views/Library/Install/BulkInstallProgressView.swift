@@ -140,7 +140,7 @@ struct BulkInstallProgressView: View {
                 Logger.misc.info("Install progress for \(bundleID): \(progress) - \(rawProgress) - \(viewModel.installProgress)")
 
                 await MainActor.run {
-                    viewModel.installProgress = progress
+                    if viewModel.installProgress != progress { viewModel.installProgress = progress }
                 }
 
                 if hasStarted && rawProgress == 0 {
@@ -152,7 +152,7 @@ struct BulkInstallProgressView: View {
                     break
                 }
 
-                try? await Task.sleep(nanoseconds: 1_000_000) // 1 ms
+                try? await Task.sleep(nanoseconds: 16_000_000)
             }
         }
     }

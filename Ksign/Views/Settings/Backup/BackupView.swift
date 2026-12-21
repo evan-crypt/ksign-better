@@ -39,7 +39,7 @@ struct BackupView: View {
 		.sheet(isPresented: $_isImporting) {
 			FileImporterRepresentableView(allowedContentTypes: [.json]) { urls in
 				guard let url = urls.first else { return }
-				// wait for picker to close
+				// let picker close
 				DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
 					_import(url)
 				}

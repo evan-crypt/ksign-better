@@ -39,6 +39,10 @@ struct BulkSigningView: View {
 	@State private var _editingConfigId: String?
 	
 	@Environment(\.dismiss) private var dismiss
+	@State private var _phase: SignPhase = .working
+	@State private var _stageIcon: UIImage?
+	@State private var _doneCount = 0
+	@State private var _errors: [String] = []
 	var apps: [AppInfoPresentable]
 
 	init(apps: [AppInfoPresentable]) {
@@ -46,7 +50,7 @@ struct BulkSigningView: View {
 		let storedCert = UserDefaults.standard.integer(forKey: "feather.selectedCert")
 		__temporaryCertificate = State(initialValue: storedCert)
 		
-		let defaultOptions = OptionsManager.shared.options
+		let defaultOptions = TweaksLibrary.apply(OptionsManager.shared.options)
 		__configs = State(initialValue: apps.map { AppSignConfig(app: $0, options: defaultOptions, icon: nil) })
 	}
 
@@ -63,11 +67,20 @@ struct BulkSigningView: View {
 				}
 			}
 			.nbThemedBackground()
+			.overlay {
+				if _isSigning {
+					SignStageView(icon: _stageIcon, name: "\(_doneCount) / \(_configs.count)", phase: _phase)
+						.transition(.opacity)
+				}
+			}
 			.safeAreaInset(edge: .bottom) {
-				Button {
-					_start()
-				} label: {
-					NBSheetButton(title: .localized("Start Signing"))
+				if !_isSigning {
+					Button {
+						_start()
+					} label: {
+						NBSheetButton(title: .localized("Start Signing"))
+					}
+					.buttonStyle(NBPressStyle())
 				}
 			}
 			.toolbar {
@@ -78,7 +91,7 @@ struct BulkSigningView: View {
 					style: .text,
 					placement: .topBarTrailing
 				) {
-					let defaultOptions = OptionsManager.shared.options
+					let defaultOptions = TweaksLibrary.apply(OptionsManager.shared.options)
 					for i in _configs.indices {
 						_configs[i].options = defaultOptions
 						_configs[i].icon = nil
@@ -252,8 +265,11 @@ extension BulkSigningView {
 
 		let generator = UIImpactFeedbackGenerator(style: .light)
 		generator.impactOccurred()
+		_stageIcon = _configs.first.flatMap { $0.icon ?? SignStageView.icon(for: $0.app) }
+		_doneCount = 0
+		_errors = []
+		_phase = .working
 		_isSigning = true
-
 		
 		for config in _configs {
 			FR.signPackageFile(
@@ -263,14 +279,35 @@ extension BulkSigningView {
 				certificate: _selectedCert()
 			) { [self] error in
 				if let error {
-					UIAlertController.showAlertWithOk(title: "Error", message: error.localizedDescription)
+					let name = config.app.name ?? .localized("Unknown")
+					_errors.append("\(name): \(error.localizedDescription)")
 				}
-				DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
-					NotificationCenter.default.post(name: NSNotification.Name("ksign.bulkSigningFinished"), object: nil)
-				}
-				dismiss()
+				_doneCount += 1
+				if _doneCount == _configs.count { _finish() }
 			}
 		}
-
+	}
+	
+	private func _finish() {
+		guard _errors.isEmpty else {
+			NBMotion.run(NBMotion.spring) { _phase = .failed }
+			let ok = UIAlertAction(title: .localized("Dismiss"), style: .cancel) { _ in _close() }
+			UIAlertController.showAlert(
+				title: .localized("Signing"),
+				message: _errors.joined(separator: "\n\n"),
+				actions: [ok]
+			)
+			return
+		}
+		
+		NBMotion.run(NBMotion.pop) { _phase = .done }
+		DispatchQueue.main.asyncAfter(deadline: .now() + (NBMotion.isOn ? 1.1 : 0)) {
+			_close()
+		}
+	}
+	
+	private func _close() {
+		NotificationCenter.default.post(name: NSNotification.Name("ksign.bulkSigningFinished"), object: nil)
+		dismiss()
 	}
 }

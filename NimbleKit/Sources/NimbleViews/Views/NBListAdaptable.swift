@@ -22,7 +22,7 @@ public struct NBListAdaptable<Content>: View where Content: View {
 				_content
 			}
 			.listStyle(.plain)
-			.nbThemedBackground()
+			.nbThemedBackground(plain: true)
 		} else {
 			NBGrid {
 				_content

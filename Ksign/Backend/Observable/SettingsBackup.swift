@@ -25,7 +25,7 @@ enum SettingsBackup {
 		}
 	}
 
-	/// Writes backup to temp
+	/// Backup to temp
 	static func export() throws -> URL {
 		var settings: [String: Any] = [:]
 		for (key, value) in UserDefaults.standard.dictionaryRepresentation()
@@ -54,7 +54,7 @@ enum SettingsBackup {
 		return url
 	}
 
-	/// Returns new source URLs
+	/// New source URLs
 	static func restore(from url: URL) throws -> [URL] {
 		let scoped = url.startAccessingSecurityScopedResource()
 		defer { if scoped { url.stopAccessingSecurityScopedResource() } }

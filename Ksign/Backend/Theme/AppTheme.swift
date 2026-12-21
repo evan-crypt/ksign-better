@@ -51,7 +51,7 @@ enum AppTheme: String, CaseIterable, Identifiable {
 		}
 	}
 
-	/// Readable on light and dark
+	/// Readable colors
 	var text: [String] {
 		switch self {
 		case .none: return []
