@@ -59,8 +59,19 @@ struct SettingsView: View {
                             .font(.footnote)
                             .foregroundColor(.disabled())
                     }
+                    if let cert = selectedCertificate, let expiration = cert.expiration, !CertExpiry.soon([cert]).isEmpty {
+                        let warning: String = expiration < Date()
+                            ? String.localized("This certificate has expired.")
+                            : String.localized("This certificate expires %@.", arguments: expiration.formatted(.relative(presentation: .named)))
+                        Label(warning, systemImage: "exclamationmark.triangle.fill")
+                        .font(.footnote)
+                        .foregroundStyle(.orange)
+                    }
                     NavigationLink(destination: CertificatesView()) {
                         Label(.localized("Certificates"), systemImage: "signature")
+                    }
+                    NavigationLink(destination: CertWarningsView()) {
+                        Label(.localized("Expiry Warnings"), systemImage: "bell.badge")
                     }
                  
                 } footer: {
@@ -68,6 +79,9 @@ struct SettingsView: View {
                 }
 				
 				NBSection(.localized("Features")) {
+                    NavigationLink(destination: SigningHistoryView()) {
+                        Label(.localized("Signing History"), systemImage: "clock.arrow.circlepath")
+                    }
                     NavigationLink(destination: LogsView(manager: LogsManager.shared)) {
                         Label(.localized("Logs"), systemImage: "apple.terminal")
                     }
@@ -88,6 +102,9 @@ struct SettingsView: View {
 				_directories()
                 
                 Section {
+                    NavigationLink(destination: BackupView()) {
+                        Label(.localized("Backup & Restore"), systemImage: "externaldrive")
+                    }
                     NavigationLink(destination: ResetView()) {
                         Label(.localized("Reset"), systemImage: "trash")
                     }
@@ -96,6 +113,7 @@ struct SettingsView: View {
                 }
 
             }
+			.nbThemedBackground()
         }
     }
 }

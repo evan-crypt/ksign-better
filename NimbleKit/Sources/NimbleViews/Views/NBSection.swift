@@ -55,7 +55,7 @@ where 	Content: View,
 					Text(_headerText)
 						.fontWeight(.bold)
 						.font(.title2)
-						.foregroundStyle(.primary)
+						.nbThemedText()
 						
 					
                     Spacer()

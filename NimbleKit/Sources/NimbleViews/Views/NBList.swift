@@ -43,6 +43,7 @@ public struct NBList<Content>: View where Content: View {
 				}
 			}
 		}
+		.nbThemedBackground()
 		.navigationTitle(_title)
 		.navigationBarTitleDisplayMode(_mode)
 	}

@@ -33,6 +33,7 @@ struct LibraryInfoView: View {
 					}
 				}
 			}
+			.nbThemedBackground()
 			.toolbar {
 				NBToolbarButton(role: .close)
 			}

@@ -57,6 +57,10 @@ struct BulkInstallProgressView: View {
                 _isWebviewPresenting = false
             }
             
+            if case .completed(.success) = newStatus {
+                Celebrate.fire()
+            }
+
             switch newStatus {
             case .completed, .broken(_):
                 progressTask?.cancel()

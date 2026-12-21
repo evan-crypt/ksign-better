@@ -57,7 +57,7 @@ extension UIAlertController {
 		var actions: [UIAlertAction] = []
 		
 		let alertAction = UIAlertAction(
-            title: thankYou ? "Thank You!" : "OK",
+            title: thankYou ? "Thank You!" : .localized("OK"),
 			style: isCancel ? .cancel : .default,
 			handler: { _ in
 				if !isCancel {

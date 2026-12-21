@@ -52,8 +52,7 @@ struct DownloadItemView: View {
 				.font(.subheadline)
 				.lineLimit(1)
 			
-			ProgressView(value: overallProgress)
-				.progressViewStyle(.linear)
+			ThemedProgressBar(value: overallProgress)
 			
 			HStack {
 				Text(verbatim: "\(Int(overallProgress * 100))%")

@@ -27,6 +27,12 @@ struct AppearanceView: View {
 	
 	@AppStorage("Feather.accentColor") private var _selectedAccentColor: Int = 0
 	@StateObject private var accentColorManager = AccentColorManager.shared
+	@StateObject private var themeManager = ThemeManager.shared
+	
+	@AppStorage(NBTheme.backgroundKey) private var _themeBackground: Bool = true
+	@AppStorage(Cute.key) private var _cuteMode: Bool = false
+	@AppStorage(Celebrate.confettiKey) private var _confetti: Bool = true
+	@AppStorage(Celebrate.hapticsKey) private var _haptics: Bool = true
     
 	private let _accentColors: [(name: String, color: Color)] = [
 		(.localized("Default"), Color(red: 0x53/255, green: 0x94/255, blue: 0xF7/255)),
@@ -71,6 +77,31 @@ struct AppearanceView: View {
                 .labelsHidden()
 			}
 			
+			NBSection(.localized("Theme")) {
+				ThemeGalleryView(selection: $themeManager.theme)
+				Toggle(.localized("Flag Background"), isOn: $_themeBackground)
+					.disabled(themeManager.theme == .none)
+			} footer: {
+				Text(.localized("Themes color Ksign's own headers, buttons, progress bars and backgrounds with the flag. Built-in iOS controls like toggles use the theme's main color."))
+			}
+			
+			NBSection(.localized("Personality")) {
+				Toggle(isOn: $_cuteMode) {
+					Label(.localized(":3 Mode"), systemImage: "face.smiling")
+				}
+				Toggle(isOn: $_confetti) {
+					Label(.localized("Confetti"), systemImage: "sparkles")
+				}
+				Toggle(isOn: $_haptics) {
+					Label(.localized("Haptic Boop"), systemImage: "hand.tap")
+				}
+				Button(.localized("Preview Celebration"), systemImage: "wand.and.stars") {
+					Celebrate.fire()
+				}
+			} footer: {
+				Text(.localized(":3 Mode makes messages cuter. Screens update as you open them. Confetti and the boop play after signing or installing."))
+			}
+			
 			NBSection(.localized("Accent Color")) {
 				_accentColorPreview()
 				Picker(.localized("Accent Color"), selection: $_selectedAccentColor) {
@@ -86,6 +117,11 @@ struct AppearanceView: View {
 				}
 				.pickerStyle(.inline)
 				.labelsHidden()
+				.disabled(themeManager.theme != .none)
+			} footer: {
+				if themeManager.theme != .none {
+					Text(.localized("The theme's color is used while a theme is on."))
+				}
 			}
 		}
         .onChange(of: _userIntefacerStyle) { value in

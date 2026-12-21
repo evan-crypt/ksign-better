@@ -69,6 +69,7 @@ struct SigningView: View {
 				_cert()
 				_customizationProperties(for: app)
 			}
+			.nbThemedBackground()
 			.disabled(_isSigning)
 			.safeAreaInset(edge: .bottom) {
 				if _isSigning {

@@ -62,6 +62,7 @@ struct BulkSigningView: View {
 					}
 				}
 			}
+			.nbThemedBackground()
 			.safeAreaInset(edge: .bottom) {
 				Button {
 					_start()

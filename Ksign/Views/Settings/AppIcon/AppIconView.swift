@@ -35,11 +35,29 @@ struct AppIconView: View {
         AppIconOption(id: "kana_ded", title: "Skull", subtitle: "Kana", iconName: "kana_ded", alternateIconName: "kana_ded"),
     ]
     
+    private let prideIcons: [AppIconOption] = [
+        ("pride_rainbow", "Rainbow"),
+        ("pride_bi", "Bisexual"),
+        ("pride_trans", "Trans"),
+        ("pride_pan", "Pansexual"),
+        ("pride_lesbian", "Lesbian"),
+        ("pride_nonbinary", "Nonbinary"),
+        ("pride_ace", "Asexual"),
+        ("pride_femboy", "Femboy"),
+    ].map { id, title in
+        AppIconOption(id: id, title: .localized(title), subtitle: .localized("Pride"), iconName: id, alternateIconName: id)
+    }
+    
     // MARK: Body
     var body: some View {
         NBList(.localized("App Icon")) {
             NBSection(.localized("Available Icons")) {
                 ForEach(appIcons, id: \.id) { iconOption in
+                    _iconCell(for: iconOption)
+                }
+            }
+            NBSection(.localized("Pride")) {
+                ForEach(prideIcons, id: \.id) { iconOption in
                     _iconCell(for: iconOption)
                 }
             }

@@ -32,11 +32,33 @@ struct LibraryView: View {
 	
 	@Namespace private var _namespace
 	
+	@AppStorage("Ksign.librarySort") private var _sort: Int = 0
+	
+	private let _sortOptions: [(title: String, icon: String)] = [
+		(.localized("Newest First"), "calendar.badge.clock"),
+		(.localized("Oldest First"), "calendar"),
+		(.localized("Name (A–Z)"), "textformat"),
+		(.localized("Name (Z–A)"), "textformat"),
+		(.localized("Version"), "number"),
+	]
+	
 	// horror
 	private func filteredAndSortedApps<T>(from apps: FetchedResults<T>) -> [T] where T: NSManagedObject {
-		apps.filter {
+		let filtered = apps.filter {
 			_searchText.isEmpty ||
-			(($0.value(forKey: "name") as? String)?.localizedCaseInsensitiveContains(_searchText) ?? false)
+			(($0.value(forKey: "name") as? String)?.localizedCaseInsensitiveContains(_searchText) ?? false) ||
+			(($0.value(forKey: "identifier") as? String)?.localizedCaseInsensitiveContains(_searchText) ?? false)
+		}
+		
+		func text(_ object: T, _ key: String) -> String { object.value(forKey: key) as? String ?? "" }
+		func date(_ object: T) -> Date { object.value(forKey: "date") as? Date ?? .distantPast }
+		
+		switch _sort {
+		case 1: return filtered.sorted { date($0) < date($1) }
+		case 2: return filtered.sorted { text($0, "name").localizedStandardCompare(text($1, "name")) == .orderedAscending }
+		case 3: return filtered.sorted { text($0, "name").localizedStandardCompare(text($1, "name")) == .orderedDescending }
+		case 4: return filtered.sorted { text($0, "version").compare(text($1, "version"), options: .numeric) == .orderedDescending }
+		default: return filtered
 		}
 	}
 	
@@ -161,6 +183,18 @@ struct LibraryView: View {
 						.disabled(_selectedApps.isEmpty)
 					}
 				} else {
+					ToolbarItem(placement: .topBarTrailing) {
+						Menu {
+							Picker(.localized("Sort By"), selection: $_sort) {
+								ForEach(_sortOptions.indices, id: \.self) { index in
+									Label(_sortOptions[index].title, systemImage: _sortOptions[index].icon)
+										.tag(index)
+								}
+							}
+						} label: {
+							Image(systemName: "arrow.up.arrow.down")
+						}
+					}
 					NBToolbarMenu(
 						systemImage: "plus",
 						style: .icon,

@@ -7,9 +7,11 @@
 
 import SwiftUI
 import IDeviceSwift
+import NimbleViews
 
 struct InstallProgressView: View {
 	@State private var _isPulsing = false
+	@AppStorage(NBTheme.textKey) private var _themeText: String = ""
 	
 	var app: AppInfoPresentable
 	@ObservedObject var viewModel: InstallerStatusViewModel
@@ -45,6 +47,20 @@ struct InstallProgressView: View {
 					}
 				)
 				.animation(.smooth, value: viewModel.overallProgress)
+			
+			let colors = NBTheme.colors(_themeText)
+			if colors.count > 1 {
+				Circle()
+					.trim(from: 0, to: viewModel.overallProgress)
+					.stroke(
+						AngularGradient(colors: colors + [colors[0]], center: .center),
+						style: StrokeStyle(lineWidth: 4.5, lineCap: .round)
+					)
+					.rotationEffect(.degrees(-90))
+					.frame(width: 62, height: 62)
+					.opacity(viewModel.isCompleted ? 0 : 1)
+					.animation(.smooth, value: viewModel.overallProgress)
+			}
 		}
 	}
 	

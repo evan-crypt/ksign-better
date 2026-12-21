@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import NimbleViews
 
 extension Text {
     func bg() -> some View {
@@ -17,8 +18,15 @@ extension Text {
 }
 
 struct style: ViewModifier {
+    @AppStorage(NBTheme.textKey) private var _themeText: String = ""
+    
     func body(content: Content) -> some View {
-        if #available(iOS 26.0, *) {
+        let colors = NBTheme.colors(_themeText)
+        if colors.count > 1 {
+            content
+                .foregroundStyle(.primary)
+                .background(LinearGradient(colors: colors.map { $0.opacity(0.35) }, startPoint: .leading, endPoint: .trailing))
+        } else if #available(iOS 26.0, *) {
             content.glassEffect()
         } else {
             content.background(Color(uiColor: .quaternarySystemFill))

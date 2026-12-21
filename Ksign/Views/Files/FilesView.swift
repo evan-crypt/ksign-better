@@ -197,6 +197,7 @@ struct FilesView: View {
                 .compatMatchedTransitionSource(id: file.url.absoluteString, ns: _namespace)
             }
         }
+        .nbThemedBackground()
         .listStyle(.plain)
         .environment(\.editMode, $viewModel.isEditMode)
         .navigationDestination(isPresented: Binding(

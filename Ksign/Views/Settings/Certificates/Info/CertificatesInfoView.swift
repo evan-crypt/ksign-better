@@ -33,6 +33,7 @@ struct CertificatesInfoView: View {
 					_miscSection(data: data)
 				}
 			}
+			.nbThemedBackground()
 			.toolbar {
 				NBToolbarButton(role: .close)
 			}

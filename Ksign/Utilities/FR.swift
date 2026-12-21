@@ -47,6 +47,8 @@ enum FR {
 		certificate: CertificatePair?,
 		completion: @escaping (Error?) -> Void
 	) {
+		let record = SigningHistory.record(for: app, certificate: options.onlyModify ? nil : certificate)
+		
 		Task.detached {
 			let handler = SigningHandler(app: app, options: options)
 			if !options.onlyModify {
@@ -60,6 +62,8 @@ enum FR {
                 try? await handler.clean()
 				
 				await MainActor.run {
+					SigningHistory.shared.add(record)
+					Celebrate.fire()
 					completion(nil)
 				}
 			} catch {

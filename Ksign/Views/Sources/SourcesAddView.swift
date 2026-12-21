@@ -53,6 +53,7 @@ struct SourcesAddView: View {
 					Text(.localized("Supports importing from KravaSign/MapleSign and ESign"))
 				}
 			}
+			.nbThemedBackground()
 			.toolbar {
 				NBToolbarButton(role: .cancel)
 				

@@ -35,6 +35,9 @@ class AccentColorManager: ObservableObject {
     ]
     
     var currentAccentColor: Color {
+        if let tint = ThemeManager.shared.tintUIColor {
+            return Color(uiColor: tint)
+        }
         guard _selectedAccentColor < _accentColors.count else {
             return _accentColors[0].color
         }
@@ -42,6 +45,9 @@ class AccentColorManager: ObservableObject {
     }
     
     var currentUIColor: UIColor {
+        if let tint = ThemeManager.shared.tintUIColor {
+            return tint
+        }
         guard _selectedAccentColor < _accentColors.count else {
             return _accentColors[0].uiColor
         }

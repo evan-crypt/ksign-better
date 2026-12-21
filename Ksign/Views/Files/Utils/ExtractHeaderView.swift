@@ -46,8 +46,7 @@ private struct ExtractProgressItemView: View {
 				.font(.subheadline)
 				.lineLimit(1)
 
-			ProgressView(value: item.progress)
-				.progressViewStyle(.linear)
+			ThemedProgressBar(value: item.progress)
 
 			HStack {
 				Text(verbatim: "\(Int(item.progress * 100))%")

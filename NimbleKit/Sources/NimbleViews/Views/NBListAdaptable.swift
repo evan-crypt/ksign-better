@@ -22,10 +22,12 @@ public struct NBListAdaptable<Content>: View where Content: View {
 				_content
 			}
 			.listStyle(.plain)
+			.nbThemedBackground()
 		} else {
 			NBGrid {
 				_content
 			}
+			.nbThemedBackground()
 		}
 	}
 }

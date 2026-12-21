@@ -31,6 +31,7 @@ extension Storage {
 		
         saveContext()
         generator.impactOccurred()
+        CertExpiry.schedule()
         completion(nil)
 	}
     
@@ -69,6 +70,7 @@ extension Storage {
 			}
 			context.delete(cert)
 			saveContext()
+			CertExpiry.schedule()
 		} catch {
 			print(error)
 		}
