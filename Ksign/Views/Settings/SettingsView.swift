@@ -28,30 +28,30 @@ struct SettingsView: View {
     }
     
     
-	private let _donationsUrl = "https://github.com/sponsors/nyasami"
-	private let _githubUrl = "https://github.com/nyasami/ksign"
-    private let _discordUrl = "https://discord.gg/sfbZfQzVdQ"
 	// MARK: Body
     var body: some View {
 		NBNavigationView(.localized("Settings")) {
 			Form {
-//				#if !NIGHTLY && !DEBUG
-				SettingsDonationCellView(site: _donationsUrl)
-//				#endif
-				
-				_feedback()
-				
 				Section {
-                    NavigationLink(destination: AppIconView()) {
-                        Label(.localized("App Icon"), systemImage: "app.badge")
-                    }
+					NavigationLink(destination: AboutNyaView()) {
+						FRIconCellView(
+							title: KsignBetter.author,
+							subtitle: .localized("Ksign Better • About & Credits"),
+							iconUrl: KsignBetter.avatar
+						)
+					}
+				}
+				
+				NBSection(.localized("Look & Feel")) {
 					NavigationLink(destination: AppearanceView()) {
-                        Label(.localized("Appearance"), systemImage: "paintbrush")
-                    }
+						Label(.localized("Appearance & Themes"), systemImage: "paintbrush")
+					}
+					NavigationLink(destination: AppIconView()) {
+						Label(.localized("App Icon"), systemImage: "app.badge")
+					}
 				}
                 
                 NBSection(.localized("Certificates")) {
-                    
                     if let cert = selectedCertificate {
                         CertificatesCellView(cert: cert)
                     } else {
@@ -73,35 +73,37 @@ struct SettingsView: View {
                     NavigationLink(destination: CertWarningsView()) {
                         Label(.localized("Expiry Warnings"), systemImage: "bell.badge")
                     }
-                 
                 } footer: {
                     Text(.localized("Add and manage certificates used for signing applications."))
                 }
 				
-				NBSection(.localized("Features")) {
-                    NavigationLink(destination: SigningHistoryView()) {
-                        Label(.localized("Signing History"), systemImage: "clock.arrow.circlepath")
-                    }
-                    NavigationLink(destination: LogsView(manager: LogsManager.shared)) {
-                        Label(.localized("Logs"), systemImage: "apple.terminal")
-                    }
-					NavigationLink(destination: AppFeaturesView()) {
-                        Label(.localized("App Features"), systemImage: "sparkles")
-                    }
+				NBSection(.localized("Signing & Installing")) {
 					NavigationLink(destination: ConfigurationView()) {
                         Label(.localized("Signing Options"), systemImage: "gear")
+                    }
+					NavigationLink(destination: SigningHistoryView()) {
+                        Label(.localized("Signing History"), systemImage: "clock.arrow.circlepath")
+                    }
+					NavigationLink(destination: InstallationView()) {
+                        Label(.localized("Installation"), systemImage: "server.rack")
                     }
 					NavigationLink(destination: ArchiveView()) {
                         Label(.localized("Archive & Extraction"), systemImage: "archivebox")
                     }
-					NavigationLink(destination: InstallationView()) {
-                        Label(.localized("Installation"), systemImage: "server.rack")
+				}
+				
+				NBSection(.localized("App")) {
+					NavigationLink(destination: AppFeaturesView()) {
+                        Label(.localized("App Features"), systemImage: "sparkles")
+                    }
+                    NavigationLink(destination: LogsView(manager: LogsManager.shared)) {
+                        Label(.localized("Logs"), systemImage: "apple.terminal")
                     }
 				}
 				
 				_directories()
                 
-                Section {
+                NBSection(.localized("Data")) {
                     NavigationLink(destination: BackupView()) {
                         Label(.localized("Backup & Restore"), systemImage: "externaldrive")
                     }
@@ -109,9 +111,14 @@ struct SettingsView: View {
                         Label(.localized("Reset"), systemImage: "trash")
                     }
                 } footer: {
-                    Text("Reset the applications sources, certificates, apps, and general contents.")
+                    Text(.localized("Reset the applications sources, certificates, apps, and general contents."))
                 }
-
+				
+				Section {
+					Button(.localized("GitHub Repository"), systemImage: "safari") {
+						UIApplication.open(KsignBetter.repo)
+					}
+				}
             }
 			.nbThemedBackground()
         }
@@ -121,26 +128,8 @@ struct SettingsView: View {
 // MARK: - View extension
 extension SettingsView {
 	@ViewBuilder
-	private func _feedback() -> some View {
-		Section {
-			NavigationLink(destination: AboutNyaView()) {
-                Label(.localized("About"), systemImage: "info.circle")
-            }
-			Button(.localized("Telegram Channel"), systemImage: "paperplane.circle") {
-				UIApplication.open("https://t.me/KhoinDNS")
-			}
-			Button(.localized("GitHub Repository"), systemImage: "safari") {
-				UIApplication.open(_githubUrl)
-			}
-            Button(.localized("Discord Server"), systemImage: "safari") {
-                UIApplication.open(_discordUrl)
-            }
-		}
-	}
-	
-	@ViewBuilder
 	private func _directories() -> some View {
-		NBSection(.localized("Misc")) {
+		NBSection(.localized("Files")) {
 			Button(.localized("Open Documents"), systemImage: "folder") {
 				UIApplication.open(URL.documentsDirectory.toSharedDocumentsURL()!)
 			}

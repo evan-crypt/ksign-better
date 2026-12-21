@@ -6,86 +6,116 @@
 //
 
 import SwiftUI
+import NukeUI
 import NimbleViews
-import NimbleJSON
+
+enum KsignBetter {
+	static let author = "EvanCrypt"
+	static let github = "evan-crypt"
+	static let repo = "https://github.com/evan-crypt/ksign-better"
+	static let avatar = URL(string: "https://github.com/\(github).png")
+
+	static let originalAuthor = "Nyasami"
+	static let originalGithub = "nyasami"
+	static let originalRepo = "https://github.com/nyasami/ksign"
+	static let originalSponsors = "https://github.com/sponsors/nyasami"
+}
 
 // MARK: - View
 struct AboutNyaView: View {
-	private let _dataService = NBFetchService()
-	
-	@State private var shouldShowPatchNotes = false
-	
 	// MARK: Body
 	var body: some View {
 		NBList(.localized("About")) {
-            Section {
-                VStack {
-                    Image(uiImage: (UIImage(named: Bundle.main.iconFileName ?? ""))! )
-                        .appIconStyle(size: 72)
-                    
-                    Text(Bundle.main.exec)
-                        .font(.largeTitle)
-                        .bold()
-                        .foregroundStyle(.accent)
-                    
-                    HStack(spacing: 4) {
-                        Text("Version")
-                        Text(Bundle.main.version)
-                    }
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
-                    
-                    Button {
-                        _showPatchNotes()
-                    } label: {
-                        Text("Show patch notes").bg()
-                    }
-                    .font(.footnote)
-                    .padding(.top, 4)
-                    .tint(.accent)
-                }
-            }
-            .frame(maxWidth: .infinity)
-            .listRowBackground(EmptyView())
-			
-			NBSection(.localized("Credits")) {
-				_credit(name: "Nyasami", desc: "Developer", github: "nyasami")
+			Section {
+				_header()
 			}
-			
-			NBSection("Special thanks!") {
-				Group {
-					Text(.localized("This couldn't have been done without the original Feather devs! ❤️"))
-						.foregroundStyle(.secondary)
-						.padding(.vertical, 2)
+			.listRowBackground(EmptyView())
+
+			NBSection(.localized("Ksign Better")) {
+				_credit(name: KsignBetter.author, desc: .localized("Developer"), github: KsignBetter.github)
+				Button(.localized("GitHub Repository"), systemImage: "chevron.left.forwardslash.chevron.right") {
+					UIApplication.open(KsignBetter.repo)
 				}
-				.transition(.slide)
+				Button(.localized("What's New"), systemImage: "sparkles") {
+					_showWhatsNew()
+				}
 			}
-            
-            NBSection("Acknowledgements") {
-                NavigationLink(destination: AboutView()) {
-                    HStack {
-                        Text("About the original Feather")
-                        Spacer()
-                    }
-                }
-            } footer: {
-                Text(Bundle.main.bundleIdentifier ?? "")
-            }
-		}
-		.onAppear {
-			// Show patch notes when navigating to this view if they haven't been shown before
-			if !UserDefaults.standard.bool(forKey: "patchNotesShown") {
-				DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
-					_showPatchNotes()
-					UserDefaults.standard.set(true, forKey: "patchNotesShown")
+
+			NBSection(.localized("Original Ksign")) {
+				_credit(name: KsignBetter.originalAuthor, desc: .localized("Creator of Ksign"), github: KsignBetter.originalGithub)
+				Button(.localized("Original Ksign on GitHub"), systemImage: "safari") {
+					UIApplication.open(KsignBetter.originalRepo)
 				}
+				Button(.localized("Support the Original Developer"), systemImage: "heart") {
+					UIApplication.open(KsignBetter.originalSponsors)
+				}
+				Button(.localized("Original Ksign Patch Notes"), systemImage: "doc.text") {
+					_showOriginalNotes()
+				}
+			} footer: {
+				Text(.localized("Ksign Better is built on Ksign by Nyasami. Thank you for making it!"))
+			}
+
+			NBSection(.localized("Acknowledgements")) {
+				NavigationLink(destination: AboutView()) {
+					Label(.localized("About the original Feather"), systemImage: "leaf")
+				}
+				Button(.localized("FilePickerFixer by VoidyWay (AGPL-3.0)"), systemImage: "doc.badge.gearshape") {
+					UIApplication.open(FilePickerFix.sourceURL)
+				}
+			} footer: {
+				Text(Bundle.main.bundleIdentifier ?? "")
 			}
 		}
 	}
-	
-	private func _showPatchNotes() {
+
+	@ViewBuilder
+	private func _header() -> some View {
+		VStack(spacing: 8) {
+			LazyImage(url: KsignBetter.avatar) { state in
+				if let image = state.image {
+					image.resizable().scaledToFill()
+				} else {
+					Image(systemName: "person.crop.circle.fill")
+						.resizable()
+						.foregroundStyle(.secondary)
+				}
+			}
+			.frame(width: 88, height: 88)
+			.clipShape(Circle())
+			.overlay(Circle().strokeBorder(Color.primary.opacity(0.1), lineWidth: 1))
+
+			Text(KsignBetter.author)
+				.font(.largeTitle)
+				.bold()
+				.nbThemedText()
+
+			Text(verbatim: "Ksign Better • \(Bundle.main.version)")
+				.font(.footnote)
+				.foregroundStyle(.secondary)
+
+			Button {
+				UIApplication.open("https://github.com/\(KsignBetter.github)")
+			} label: {
+				Text(.localized("View on GitHub")).bg()
+			}
+			.font(.footnote)
+			.padding(.top, 4)
+		}
+		.frame(maxWidth: .infinity)
+	}
+
+	private func _showWhatsNew() {
 		UIAlertController.showAlertWithOk(
-			title: .localized("From Nyasami, Version \(Bundle.main.version)"),
+			title: .localized("What's New in Ksign Better"),
+			message: .localized("- Pride and Femboy themes\n- :3 Mode, confetti and haptic boops\n- Pixel cat that wanders the screen\n- File picker fix for signed apps\n- Signing history\n- Certificate expiry warnings\n- Library sorting\n- Backup & Restore"),
+			isCancel: true
+		)
+	}
+
+	private func _showOriginalNotes() {
+		UIAlertController.showAlertWithOk(
+			title: .localized("From Nyasami"),
 			message: .localized("This version introduces:\n\n- Optimization for iOS 26\n- Bulk installation support for multiple apps\n- idevice installation method\n- Custom injection path & support for injecting tweaks into App Extensions\n- Support for .bundle files as tweaks (copied directly into the app bundle)\n- rsd support\n- Fix empty display name handling in Info.plist\n- Fix URL scheme issues for Ksign\n- Fix codesigning errors on specific apps with unusual bundle structures\n- Localization updates for German, Russian, Arabic, and Vietnamese"),
 			isCancel: true,
 			thankYou: true
@@ -110,6 +140,7 @@ extension AboutNyaView {
 					.foregroundStyle(.secondary)
 			)
 		)
+		.contentShape(Rectangle())
 		.onTapGesture {
 			if let url = URL(string: "https://github.com/\(github)") {
 				UIApplication.shared.open(url)
