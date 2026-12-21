@@ -74,7 +74,7 @@ struct NBThemedText: ViewModifier {
 }
 
 extension View {
-	/// Flag wash behind lists
+	/// Flag list wash
 	public func nbThemedBackground() -> some View {
 		modifier(NBThemedBackground())
 	}

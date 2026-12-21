@@ -33,6 +33,9 @@ struct AppearanceView: View {
 	@AppStorage(Cute.key) private var _cuteMode: Bool = false
 	@AppStorage(Celebrate.confettiKey) private var _confetti: Bool = true
 	@AppStorage(Celebrate.hapticsKey) private var _haptics: Bool = true
+	@AppStorage(PixelCat.enabledKey) private var _catOn: Bool = false
+	@AppStorage(PixelCat.coatKey) private var _catCoat: Int = 0
+	@AppStorage(PixelCat.followKey) private var _catFollows: Bool = true
     
 	private let _accentColors: [(name: String, color: Color)] = [
 		(.localized("Default"), Color(red: 0x53/255, green: 0x94/255, blue: 0xF7/255)),
@@ -102,6 +105,24 @@ struct AppearanceView: View {
 				Text(.localized(":3 Mode makes messages cuter. Screens update as you open them. Confetti and the boop play after signing or installing."))
 			}
 			
+			NBSection(.localized("Pixel Cat")) {
+				Toggle(isOn: $_catOn) {
+					Label(.localized("Show Pixel Cat"), systemImage: "cat")
+				}
+				if _catOn {
+					Picker(.localized("Fur"), selection: $_catCoat) {
+						ForEach(CatCoat.allCases) { coat in
+							Text(coat.name).tag(coat.rawValue)
+						}
+					}
+					Toggle(isOn: $_catFollows) {
+						Label(.localized("Runs to Your Taps"), systemImage: "hand.point.up.left")
+					}
+				}
+			} footer: {
+				Text(.localized("A little cat that wanders around the screen, naps and grooms. Tap it to pet it, or drag it somewhere else."))
+			}
+			
 			NBSection(.localized("Accent Color")) {
 				_accentColorPreview()
 				Picker(.localized("Accent Color"), selection: $_selectedAccentColor) {
@@ -129,6 +150,15 @@ struct AppearanceView: View {
                 UIApplication.topViewController()?.view.window?.overrideUserInterfaceStyle = style
             }
         }
+		.onChange(of: _catOn) { _ in
+			PixelCat.shared.update()
+		}
+		.onChange(of: _catCoat) { _ in
+			PixelCat.shared.refreshCoat()
+		}
+		.onChange(of: themeManager.theme) { _ in
+			PixelCat.shared.refreshCoat()
+		}
 		.onChange(of: _selectedAccentColor) { _ in
 			accentColorManager.updateGlobalTintColor()
 		}

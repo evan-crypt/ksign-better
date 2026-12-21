@@ -41,6 +41,7 @@ struct FeatherApp: App {
 				CertExpiry.schedule()
 			}
 			.onAppear {
+				PixelCat.shared.update()
 				accentColorManager.updateGlobalTintColor()
 				if logsManager.isCapturing { logsManager.startCapture() }
 			}

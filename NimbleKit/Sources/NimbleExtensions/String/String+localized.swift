@@ -8,7 +8,7 @@
 import Foundation.NSString
 import SwiftUI
 
-/// Lets the app restyle text
+/// Restyles text
 public enum NBLocalizeHook {
 	nonisolated(unsafe) public static var transform: ((String) -> String)?
 	
