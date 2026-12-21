@@ -15,7 +15,6 @@ struct BulkInstallProgressView: View {
     @StateObject var viewModel = InstallerStatusViewModel()
     
     @AppStorage("Feather.installationMethod") private var _installationMethod: Int = 0
-    @AppStorage("Feather.serverMethod") private var _serverMethod: Int = 1
     @StateObject var installer: ServerInstaller
     @State private var _isWebviewPresenting = false
     @State private var progressTask: Task<Void, Never>?
@@ -37,11 +36,7 @@ struct BulkInstallProgressView: View {
         }
         .onReceive(viewModel.$status) { newStatus in
             if case .ready = newStatus {
-                if _serverMethod == 0 {
-                    UIApplication.shared.open(URL(string: installer.iTunesLink)!)
-                } else if _serverMethod == 1 {
-                    _isWebviewPresenting = true
-                }
+                installer.openLink { _isWebviewPresenting = true }
             }
             
             if case .installing = newStatus {
@@ -53,7 +48,7 @@ struct BulkInstallProgressView: View {
                 }
             }
             
-            if case .sendingPayload = newStatus, _serverMethod == 1 {
+            if case .sendingPayload = newStatus {
                 _isWebviewPresenting = false
             }
             

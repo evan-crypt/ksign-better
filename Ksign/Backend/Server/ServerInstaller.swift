@@ -24,11 +24,17 @@ class ServerInstaller: Identifiable, ObservableObject {
 	var app: AppInfoPresentable
 	@ObservedObject var viewModel: InstallerStatusViewModel
 	private let _server: Application
+	let host: String
+	let isSecure: Bool
 
 	init(app: AppInfoPresentable, viewModel: InstallerStatusViewModel) throws {
 		self.app = app
 		self.viewModel = viewModel
-		self._server = try Self.setupApp(port: port)
+		
+		let cert = ServerCert.current()
+		self.host = cert?.host ?? Self.plainHost()
+		self.isSecure = cert != nil
+		self._server = try Self.setupApp(port: port, cert: cert)
 		
 		try _configureRoutes()
 		try _server.server.start()
