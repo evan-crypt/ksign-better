@@ -29,6 +29,7 @@ public struct NBPressStyle: ButtonStyle {
 	
 	public func makeBody(configuration: Configuration) -> some View {
 		configuration.label
+			.contentShape(Rectangle())
 			.scaleEffect(configuration.isPressed && NBMotion.isOn ? 0.96 : 1)
 			.opacity(configuration.isPressed ? 0.85 : 1)
 			.animation(NBMotion.pop, value: configuration.isPressed)

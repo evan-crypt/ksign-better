@@ -8,13 +8,13 @@
 //
 
 import Foundation
-import UIKit.UIGraphicsImageRenderer
+import UIKit
 
 extension ServerInstaller {
 	var plistEndpoint: URL {
 		var comps = URLComponents()
-		comps.scheme = ServerInstaller.getServerMethod() == 1 ? "http" : "https"
-		comps.host = Self.sni
+		comps.scheme = isSecure ? "https" : "http"
+		comps.host = host
 		comps.path = "/\(id).plist"
 		comps.port = port
 		return comps.url!
@@ -22,8 +22,8 @@ extension ServerInstaller {
 
 	var payloadEndpoint: URL {
 		var comps = URLComponents()
-		comps.scheme = ServerInstaller.getServerMethod() == 1 ? "http" : "https"
-		comps.host = Self.sni
+		comps.scheme = isSecure ? "https" : "http"
+		comps.host = host
 		comps.path = "/\(id).ipa"
 		comps.port = port
 		return comps.url!
@@ -31,8 +31,8 @@ extension ServerInstaller {
 	
 	var pageEndpoint: URL {
 		var comps = URLComponents()
-		comps.scheme = ServerInstaller.getServerMethod() == 1 ? "http" : "https"
-		comps.host = Self.sni
+		comps.scheme = isSecure ? "https" : "http"
+		comps.host = host
 		comps.path = "/install"
 		comps.port = port
 		return comps.url!
@@ -54,14 +54,29 @@ extension ServerInstaller {
 		_iTunesLink(with: externalServerLink)
 	}
 	
+	/// Manifest needs HTTPS
+	var installLink: String {
+		isSecure && Self.getServerMethod() == 0 ? iTunesLink : iTunesLinkExternal
+	}
+	
+	func openLink(_ failed: @escaping () -> Void) {
+		guard let url = URL(string: installLink) else {
+			failed()
+			return
+		}
+		UIApplication.shared.open(url, options: [:]) { opened in
+			if !opened { failed() }
+		}
+	}
+	
 	private func _iTunesLink(with url: String) -> String {
 		return "itms-services://?action=download-manifest&url=\(url)"
 	}
 
 	var displayImageSmallEndpoint: URL {
 		var comps = URLComponents()
-		comps.scheme = "https"
-		comps.host = Self.sni
+		comps.scheme = isSecure ? "https" : "http"
+		comps.host = host
 		comps.path = "/app57x57.png"
 		comps.port = port
 		return comps.url!
@@ -69,8 +84,8 @@ extension ServerInstaller {
 
 	var displayImageLargeEndpoint: URL {
 		var comps = URLComponents()
-		comps.scheme = "https"
-		comps.host = Self.sni
+		comps.scheme = isSecure ? "https" : "http"
+		comps.host = host
 		comps.path = "/app512x512.png"
 		comps.port = port
 		return comps.url!
@@ -96,7 +111,7 @@ extension ServerInstaller {
 	var html: String {
 		"""
 		<html style="background-color: black;">
-		<script type="text/javascript">window.location="\(iTunesLinkExternal)"</script>
+		<script type="text/javascript">window.location="\(installLink)"</script>
 		</html>
 		"""
 	}

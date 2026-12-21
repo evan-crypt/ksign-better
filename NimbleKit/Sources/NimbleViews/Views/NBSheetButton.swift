@@ -25,8 +25,9 @@ public struct NBSheetButton: View {
                 )
                 .bold()
                 .frame(height: 50)
-                .glassEffect(.regular.tint(.accentColor.opacity(0.9)).interactive(), in: .rect(cornerRadius: 28))
+                .glassEffect(.regular.tint(.accentColor.opacity(0.9)), in: .rect(cornerRadius: 28))
                 .padding()
+                .contentShape(Rectangle())
         } else {
             Text(_title)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -38,6 +39,7 @@ public struct NBSheetButton: View {
                 .bold()
                 .frame(height: 50)
                 .padding()
+                .contentShape(Rectangle())
         }
 	}
 }

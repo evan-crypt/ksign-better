@@ -253,6 +253,7 @@ extension BulkSigningView {
 	}
 
 	private func _start() {
+		guard !_isSigning else { return }
 		let canSign = _selectedCert() != nil || _configs.allSatisfy { $0.options.doAdhocSigning || $0.options.onlyModify }
 		guard canSign else {
 			UIAlertController.showAlertWithOk(

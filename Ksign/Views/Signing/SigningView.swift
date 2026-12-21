@@ -300,6 +300,7 @@ extension SigningView {
 // MARK: - Extension: View (import)
 extension SigningView {
 	private func _start() {
+		guard !_isSigning else { return }
 		guard _selectedCert() != nil || _temporaryOptions.doAdhocSigning || _temporaryOptions.onlyModify else {
 			UIAlertController.showAlertWithOk(
 				title: .localized("No Certificate"),
