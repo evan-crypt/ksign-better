@@ -16,7 +16,7 @@ struct CertWarningsView: View {
 			Section {
 				Toggle(.localized("Warn Before Expiry"), isOn: $_isEnabled)
 				Stepper(value: $_days, in: 1...30) {
-					Text(.localized("%lld days before", arguments: Int64(_days)))
+					Text(verbatim: String.localized("%lld days before", arguments: Int64(_days)))
 				}
 				.disabled(!_isEnabled)
 			} footer: {
