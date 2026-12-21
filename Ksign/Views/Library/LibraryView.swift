@@ -133,6 +133,7 @@ struct LibraryView: View {
 					}
 				}
 			}
+			.nbThemedBackground()
 			.searchable(text: $_searchText, placement: .platform())
             .overlay {
                 if

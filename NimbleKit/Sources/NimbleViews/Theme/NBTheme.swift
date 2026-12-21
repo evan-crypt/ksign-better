@@ -33,25 +33,88 @@ public enum NBTheme {
 	}
 }
 
+private struct NBBackdropKey: EnvironmentKey {
+	static let defaultValue = false
+}
+
+private struct NBPlainRowsKey: EnvironmentKey {
+	static let defaultValue = false
+}
+
+extension EnvironmentValues {
+	/// Wash already drawn
+	var nbBackdrop: Bool {
+		get { self[NBBackdropKey.self] }
+		set { self[NBBackdropKey.self] = newValue }
+	}
+	
+	/// Clear row cells
+	var nbPlainRows: Bool {
+		get { self[NBPlainRowsKey.self] }
+		set { self[NBPlainRowsKey.self] = newValue }
+	}
+}
+
 struct NBThemedBackground: ViewModifier {
-	@AppStorage(NBTheme.stripesKey) private var _stripes: String = ""
+	var plain: Bool
+	
+	@AppStorage(NBTheme.textKey) private var _text: String = ""
 	@AppStorage(NBTheme.backgroundKey) private var _isOn: Bool = true
 	@Environment(\.colorScheme) private var _scheme
-
+	@Environment(\.nbBackdrop) private var _hasBackdrop
+	
 	func body(content: Content) -> some View {
-		let colors = NBTheme.colors(_stripes)
+		let colors = NBTheme.colors(_text)
 		if _isOn && !colors.isEmpty {
+			if _hasBackdrop {
+				content
+					.scrollContentBackground(.hidden)
+					.environment(\.nbPlainRows, plain)
+			} else {
+				content
+					.scrollContentBackground(.hidden)
+					.environment(\.nbPlainRows, plain)
+					.environment(\.nbBackdrop, true)
+					.background {
+						NBThemeWash(colors: colors, dark: _scheme == .dark)
+							.ignoresSafeArea()
+					}
+			}
+		} else {
 			content
-				.scrollContentBackground(.hidden)
-				.background {
-					LinearGradient(
-						colors: colors.map { $0.opacity(_scheme == .dark ? 0.24 : 0.2) },
-						startPoint: .topLeading,
-						endPoint: .bottomTrailing
-					)
-					.background(Color(uiColor: .systemGroupedBackground))
-					.ignoresSafeArea()
-				}
+		}
+	}
+}
+
+struct NBThemeWash: View {
+	var colors: [Color]
+	var dark: Bool
+	
+	var body: some View {
+		ZStack {
+			Color(uiColor: dark ? .black : .systemGroupedBackground)
+			LinearGradient(
+				colors: colors.map { $0.opacity(dark ? 0.32 : 0.22) },
+				startPoint: .topLeading,
+				endPoint: .bottomTrailing
+			)
+			LinearGradient(
+				colors: [.clear, Color(uiColor: dark ? .black : .systemGroupedBackground).opacity(0.55)],
+				startPoint: .top,
+				endPoint: .bottom
+			)
+		}
+	}
+}
+
+struct NBThemedRow: ViewModifier {
+	@AppStorage(NBTheme.textKey) private var _text: String = ""
+	@AppStorage(NBTheme.backgroundKey) private var _isOn: Bool = true
+	@Environment(\.nbPlainRows) private var _plain
+	
+	func body(content: Content) -> some View {
+		if _plain && _isOn && !_text.isEmpty {
+			content.listRowBackground(Color.clear)
 		} else {
 			content
 		}
@@ -75,8 +138,13 @@ struct NBThemedText: ViewModifier {
 
 extension View {
 	/// Flag list wash
-	public func nbThemedBackground() -> some View {
-		modifier(NBThemedBackground())
+	public func nbThemedBackground(plain: Bool = false) -> some View {
+		modifier(NBThemedBackground(plain: plain))
+	}
+	
+	/// Clear plain row
+	public func nbThemedRow() -> some View {
+		modifier(NBThemedRow())
 	}
 
 	/// Flag gradient text

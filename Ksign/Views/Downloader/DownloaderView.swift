@@ -62,7 +62,7 @@ struct DownloaderView: View {
                     }
                 }
             }
-            .nbThemedBackground()
+            .nbThemedBackground(plain: true)
             .listStyle(.plain)
             .overlay {
                 if downloadManager.finishedItems.isEmpty && downloadManager.activeItems.isEmpty && libraryManager.downloads.isEmpty {

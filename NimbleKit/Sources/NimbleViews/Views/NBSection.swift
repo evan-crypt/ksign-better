@@ -90,6 +90,7 @@ where 	Content: View,
 				.foregroundColor(.secondary)
 		) {
 			_content
+				.nbThemedRow()
 		}
 		.headerProminence(.increased)
 	}
