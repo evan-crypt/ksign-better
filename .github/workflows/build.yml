@@ -28,9 +28,7 @@ jobs:
 
       - name: Build FilePickerFixer
         run: |
-          if make -C FilePickerFixer build/FilePickerFixer.dylib CFLAGS="-fobjc-arc -Os -Wall"; then
-            cp FilePickerFixer/build/FilePickerFixer.dylib Ksign/Resources/FilePickerFixer.fpf
-          else
+          if ! make -C FilePickerFixer build/FilePickerFixer.dylib CFLAGS="-fobjc-arc -Os -Wall"; then
             echo "::warning::FilePickerFixer failed to build, the file picker fix will be unavailable"
           fi
 
