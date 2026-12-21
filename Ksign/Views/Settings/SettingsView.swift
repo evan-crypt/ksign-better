@@ -81,6 +81,9 @@ struct SettingsView: View {
 					NavigationLink(destination: ConfigurationView()) {
                         Label(.localized("Signing Options"), systemImage: "gear")
                     }
+					NavigationLink(destination: TweaksLibraryView()) {
+                        Label(.localized("Tweaks Library"), systemImage: "puzzlepiece.extension")
+                    }
 					NavigationLink(destination: SigningHistoryView()) {
                         Label(.localized("Signing History"), systemImage: "clock.arrow.circlepath")
                     }
@@ -102,6 +105,12 @@ struct SettingsView: View {
 				}
 				
 				_directories()
+                
+                NBSection(.localized("Privacy")) {
+                    NavigationLink(destination: AppLockView()) {
+                        Label(String.localized("%@ Lock", arguments: AppLock.biometryName), systemImage: AppLock.biometryIcon)
+                    }
+                }
                 
                 NBSection(.localized("Data")) {
                     NavigationLink(destination: BackupView()) {

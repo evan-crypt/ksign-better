@@ -18,6 +18,7 @@ struct FeatherApp: App {
 	@StateObject var accentColorManager = AccentColorManager.shared
     @StateObject var extractManager = ExtractManager.shared
 	@StateObject var logsManager = LogsManager.shared
+	@StateObject var appLock = AppLock.shared
 	let storage = Storage.shared
 
 	var body: some Scene {
@@ -32,6 +33,11 @@ struct FeatherApp: App {
 					.onOpenURL(perform: _handleURL)
 					.transition(.move(edge: .top).combined(with: .opacity))
 			}
+			.overlay {
+				if appLock.isLocked {
+					Color(uiColor: .systemBackground).ignoresSafeArea()
+				}
+			}
 			.animation(.smooth, value: downloadManager.manualDownloads.description)
             .animation(.smooth, value: extractManager.extractItems.description)
 			.onReceive(accentColorManager.objectWillChange) { _ in
@@ -41,6 +47,7 @@ struct FeatherApp: App {
 				CertExpiry.schedule()
 			}
 			.onAppear {
+				AppLock.shared.start()
 				PixelCat.shared.update()
 				accentColorManager.updateGlobalTintColor()
 				if logsManager.isCapturing { logsManager.startCapture() }

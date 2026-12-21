@@ -16,7 +16,7 @@ struct SigningView: View {
 
 	@StateObject private var _optionsManager = OptionsManager.shared
 	
-	@State private var _temporaryOptions: Options = OptionsManager.shared.options
+	@State private var _temporaryOptions: Options = TweaksLibrary.apply(OptionsManager.shared.options)
 	@State private var _temporaryCertificate: Int
 	@State private var _isAltPickerPresenting = false
 	@State private var _isFilePickerPresenting = false
@@ -96,7 +96,7 @@ struct SigningView: View {
 					style: .text,
 					placement: .topBarTrailing
 				) {
-					_temporaryOptions = OptionsManager.shared.options
+					_temporaryOptions = TweaksLibrary.apply(OptionsManager.shared.options)
 					appIcon = nil
 				}
 			}

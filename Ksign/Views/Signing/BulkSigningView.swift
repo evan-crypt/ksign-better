@@ -46,7 +46,7 @@ struct BulkSigningView: View {
 		let storedCert = UserDefaults.standard.integer(forKey: "feather.selectedCert")
 		__temporaryCertificate = State(initialValue: storedCert)
 		
-		let defaultOptions = OptionsManager.shared.options
+		let defaultOptions = TweaksLibrary.apply(OptionsManager.shared.options)
 		__configs = State(initialValue: apps.map { AppSignConfig(app: $0, options: defaultOptions, icon: nil) })
 	}
 
@@ -78,7 +78,7 @@ struct BulkSigningView: View {
 					style: .text,
 					placement: .topBarTrailing
 				) {
-					let defaultOptions = OptionsManager.shared.options
+					let defaultOptions = TweaksLibrary.apply(OptionsManager.shared.options)
 					for i in _configs.indices {
 						_configs[i].options = defaultOptions
 						_configs[i].icon = nil

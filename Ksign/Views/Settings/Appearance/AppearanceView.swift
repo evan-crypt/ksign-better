@@ -36,6 +36,8 @@ struct AppearanceView: View {
 	@AppStorage(PixelCat.enabledKey) private var _catOn: Bool = false
 	@AppStorage(PixelCat.coatKey) private var _catCoat: Int = 0
 	@AppStorage(PixelCat.followKey) private var _catFollows: Bool = true
+	@AppStorage(PixelCat.speciesKey) private var _petSpecies: Int = 0
+	@AppStorage(PixelCat.countKey) private var _petCount: Int = 1
     
 	private let _accentColors: [(name: String, color: Color)] = [
 		(.localized("Default"), Color(red: 0x53/255, green: 0x94/255, blue: 0xF7/255)),
@@ -105,22 +107,33 @@ struct AppearanceView: View {
 				Text(.localized(":3 Mode makes messages cuter. Screens update as you open them. Confetti and the boop play after signing or installing."))
 			}
 			
-			NBSection(.localized("Pixel Cat")) {
+			NBSection(.localized("Pixel Pets")) {
 				Toggle(isOn: $_catOn) {
-					Label(.localized("Show Pixel Cat"), systemImage: "cat")
+					Label(.localized("Show Pixel Pets"), systemImage: "pawprint")
 				}
 				if _catOn {
-					Picker(.localized("Fur"), selection: $_catCoat) {
-						ForEach(CatCoat.allCases) { coat in
-							Text(coat.name).tag(coat.rawValue)
+					Picker(.localized("Pet"), selection: $_petSpecies) {
+						ForEach(PetSpecies.allCases) { species in
+							Text(species.name).tag(species.rawValue)
+						}
+						Text(.localized("Mix")).tag(PixelCat.mixValue)
+					}
+					Stepper(value: $_petCount, in: 1...3) {
+						Text(verbatim: String.localized("How Many: %lld", arguments: Int64(max(_petCount, 1))))
+					}
+					if _petSpecies == PetSpecies.cat.rawValue || _petSpecies == PixelCat.mixValue {
+						Picker(.localized("Cat Fur"), selection: $_catCoat) {
+							ForEach(CatCoat.allCases) { coat in
+								Text(coat.name).tag(coat.rawValue)
+							}
 						}
 					}
 					Toggle(isOn: $_catFollows) {
-						Label(.localized("Runs to Your Taps"), systemImage: "hand.point.up.left")
+						Label(.localized("Run to Your Taps"), systemImage: "hand.point.up.left")
 					}
 				}
 			} footer: {
-				Text(.localized("A little cat that wanders around the screen, naps and grooms. Tap it to pet it, or drag it somewhere else."))
+				Text(.localized("Little pixel pets that wander around the screen, nap and groom. Tap one to pet it, or drag it somewhere else."))
 			}
 			
 			NBSection(.localized("Accent Color")) {
@@ -155,6 +168,12 @@ struct AppearanceView: View {
 		}
 		.onChange(of: _catCoat) { _ in
 			PixelCat.shared.refreshCoat()
+		}
+		.onChange(of: _petSpecies) { _ in
+			PixelCat.shared.update()
+		}
+		.onChange(of: _petCount) { _ in
+			PixelCat.shared.update()
 		}
 		.onChange(of: themeManager.theme) { _ in
 			PixelCat.shared.refreshCoat()
