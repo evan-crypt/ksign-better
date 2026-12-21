@@ -11,6 +11,7 @@ struct TweaksLibraryView: View {
 	@State private var _defaults: Set<String> = []
 	@State private var _search = ""
 	@State private var _isImporting = false
+	@State private var _isShown = false
 	@State private var _renaming: URL?
 	@State private var _newName = ""
 	
@@ -23,8 +24,9 @@ struct TweaksLibraryView: View {
 		NBList(.localized("Tweaks Library")) {
 			if !_tweaks.isEmpty {
 				Section {
-					ForEach(_shown, id: \.absoluteString) { url in
+					ForEach(Array(_shown.enumerated()), id: \.element.absoluteString) { index, url in
 						_row(url)
+							.nbCascade(index, shown: _isShown)
 					}
 				} header: {
 					Text(.localized("Tweaks")).nbThemedText()
@@ -84,7 +86,10 @@ struct TweaksLibraryView: View {
 				_load()
 			}
 		}
-		.onAppear(perform: _load)
+		.onAppear {
+			_load()
+			DispatchQueue.main.async { _isShown = true }
+		}
 	}
 	
 	@ViewBuilder

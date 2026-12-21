@@ -23,6 +23,9 @@ struct SigningView: View {
 	@State private var _isImagePickerPresenting = false
 	@State private var _isLogsPresenting = false
 	@State private var _isSigning = false
+	@State private var _phase: SignPhase = .working
+	@State private var _stageIcon: UIImage?
+	@State private var _stageName = ""
 	@State private var _selectedPhoto: PhotosPickerItem? = nil
 	@State var appIcon: UIImage?
 	
@@ -71,6 +74,12 @@ struct SigningView: View {
 			}
 			.nbThemedBackground()
 			.disabled(_isSigning)
+			.overlay {
+				if _isSigning {
+					SignStageView(icon: _stageIcon, name: _stageName, phase: _phase)
+						.transition(.opacity)
+				}
+			}
 			.safeAreaInset(edge: .bottom) {
 				if _isSigning {
 					Button() {
@@ -78,6 +87,7 @@ struct SigningView: View {
 					} label: {
 						NBSheetButton(title: .localized("Show Logs"))
 					}
+					.buttonStyle(NBPressStyle())
 					.tint(.secondary)
 					.compatMatchedTransitionSource(id: "showLogs", ns: _namespace)
 				} else {
@@ -86,6 +96,7 @@ struct SigningView: View {
 					} label: {
 						NBSheetButton(title: .localized("Start Signing"))
 					}
+					.buttonStyle(NBPressStyle())
 				}
 			}
 			.toolbar {
@@ -301,6 +312,9 @@ extension SigningView {
 		let generator = UIImpactFeedbackGenerator(style: .light)
 		generator.impactOccurred()
 		_isLogsPresenting = _optionsManager.options.signingLogs
+		_stageIcon = appIcon ?? SignStageView.icon(for: app)
+		_stageName = _temporaryOptions.appName ?? app.name ?? .localized("Unknown")
+		_phase = .working
 		_isSigning = true
 #if DEBUG
 		LogsManager.shared.startCapture()
@@ -312,6 +326,7 @@ extension SigningView {
 			certificate: _selectedCert()
 		) { [self] error in
 			if let error {
+				NBMotion.run(NBMotion.spring) { _phase = .failed }
 				let ok = UIAlertAction(title: .localized("Dismiss"), style: .cancel) { _ in
 					dismiss()
 				}
@@ -322,21 +337,28 @@ extension SigningView {
 					actions: [ok]
 				)
 			} else {
-				// Remove app after signed option thing
-				if _temporaryOptions.removeApp && !app.isSigned {
-					Storage.shared.deleteApp(for: app)
+				NBMotion.run(NBMotion.pop) { _phase = .done }
+				DispatchQueue.main.asyncAfter(deadline: .now() + (NBMotion.isOn ? 1.1 : 0)) {
+					_finish()
 				}
-                
-				if signAndInstall {
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
-                        NotificationCenter.default.post(
-                            name: NSNotification.Name("feather.installApp"),
-                            object: nil
-                        )
-                    }
-                }
-				dismiss()
 			}
 		}
+	}
+	
+	private func _finish() {
+		// Remove app after signed option thing
+		if _temporaryOptions.removeApp && !app.isSigned {
+			Storage.shared.deleteApp(for: app)
+		}
+		
+		if signAndInstall {
+			DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
+				NotificationCenter.default.post(
+					name: NSNotification.Name("feather.installApp"),
+					object: nil
+				)
+			}
+		}
+		dismiss()
 	}
 }

@@ -6,6 +6,7 @@
 import SwiftUI
 import UIKit
 import LocalAuthentication
+import NimbleViews
 
 final class AppLock: ObservableObject {
 	static let shared = AppLock()
@@ -14,6 +15,8 @@ final class AppLock: ObservableObject {
 
 	@Published private(set) var isLocked: Bool
 	@Published private(set) var isCovered = false
+	@Published private(set) var isOpening = false
+	@Published private(set) var failCount = 0
 	@Published var message: String?
 
 	private var _window: UIWindow?
@@ -127,7 +130,7 @@ final class AppLock: ObservableObject {
 		if isLocked {
 			_show()
 			unlock()
-		} else if !_isAuthenticating {
+		} else if !_isAuthenticating, !isOpening {
 			isCovered = false
 			_hide()
 		}
@@ -144,9 +147,10 @@ final class AppLock: ObservableObject {
 			if success {
 				self.isLocked = false
 				self.isCovered = false
-				self._hide()
+				MainActor.assumeIsolated { self._open() }
 			} else {
 				self.message = error
+				if error != nil { self.failCount += 1 }
 			}
 		}
 	}
@@ -164,6 +168,7 @@ final class AppLock: ObservableObject {
 	// MARK: Window
 
 	private func _show() {
+		isOpening = false
 		if _window == nil {
 			guard let scene = UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }).first else { return }
 			let window = UIWindow(windowScene: scene)
@@ -174,7 +179,29 @@ final class AppLock: ObservableObject {
 			window.rootViewController = host
 			_window = window
 		}
+		_window?.layer.removeAllAnimations()
+		_window?.alpha = 1
+		_window?.transform = .identity
+		_window?.isUserInteractionEnabled = true
 		_window?.isHidden = false
+	}
+	
+	@MainActor
+	private func _open() {
+		guard NBMotion.isOn, let window = _window else {
+			_hide()
+			return
+		}
+		withAnimation(NBMotion.pop) { isOpening = true }
+		window.isUserInteractionEnabled = false
+		UIView.animate(withDuration: 0.4, delay: 0.3, options: .curveEaseIn) {
+			window.alpha = 0
+			window.transform = CGAffineTransform(scaleX: 1.12, y: 1.12)
+		} completion: { [weak self] _ in
+			guard let self, self.isOpening else { return }
+			self.isOpening = false
+			self._hide()
+		}
 	}
 
 	private func _hide() {
@@ -191,11 +218,17 @@ struct LockScreenView: View {
 				.fill(.ultraThinMaterial)
 				.ignoresSafeArea()
 
-			if lock.isLocked {
+			if lock.isLocked || lock.isOpening {
 				VStack(spacing: 18) {
-					Image(systemName: "lock.fill")
-						.font(.system(size: 44, weight: .semibold))
-						.foregroundStyle(.tint)
+					ZStack {
+						Image(systemName: lock.isOpening ? "lock.open.fill" : "lock.fill")
+							.id(lock.isOpening)
+							.transition(.scale(scale: 0.6).combined(with: .opacity))
+					}
+					.font(.system(size: 44, weight: .semibold))
+					.foregroundStyle(.tint)
+					.scaleEffect(lock.isOpening ? 1.2 : 1)
+					.shake(lock.failCount)
 
 					Text(.localized("Ksign is Locked"))
 						.font(.title2.bold())

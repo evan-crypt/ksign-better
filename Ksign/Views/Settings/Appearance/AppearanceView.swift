@@ -30,6 +30,9 @@ struct AppearanceView: View {
 	@StateObject private var themeManager = ThemeManager.shared
 	
 	@AppStorage(NBTheme.backgroundKey) private var _themeBackground: Bool = true
+	@AppStorage(NBMotion.animationsKey) private var _animations: Bool = true
+	@AppStorage(NBMotion.livingKey) private var _living: Bool = true
+	@State private var _isPreviewing = false
 	@AppStorage(Cute.key) private var _cuteMode: Bool = false
 	@AppStorage(Celebrate.confettiKey) private var _confetti: Bool = true
 	@AppStorage(Celebrate.hapticsKey) private var _haptics: Bool = true
@@ -88,6 +91,21 @@ struct AppearanceView: View {
 					.disabled(themeManager.theme == .none)
 			} footer: {
 				Text(.localized("Themes color Ksign's own headers, buttons, progress bars and backgrounds with the flag. Built-in iOS controls like toggles use the theme's main color."))
+			}
+			
+			NBSection(.localized("Motion")) {
+				Toggle(isOn: $_animations) {
+					Label(.localized("Animations"), systemImage: "wand.and.rays")
+				}
+				Toggle(isOn: $_living) {
+					Label(.localized("Moving Background"), systemImage: "water.waves")
+				}
+				.disabled(!_animations || !_themeBackground || themeManager.theme == .none)
+				Button(.localized("Preview Signing Animation"), systemImage: "play.circle") {
+					_isPreviewing = true
+				}
+			} footer: {
+				Text(.localized("The moving background needs a theme with Flag Background on, and pauses in Low Power Mode. All of this follows the Reduce Motion setting on your device."))
 			}
 			
 			NBSection(.localized("Personality")) {
@@ -157,6 +175,11 @@ struct AppearanceView: View {
 					Text(.localized("The theme's color is used while a theme is on."))
 				}
 			}
+		}
+		.sheet(isPresented: $_isPreviewing) {
+			SignStagePreview()
+				.presentationDetents([.medium])
+				.presentationDragIndicator(.visible)
 		}
         .onChange(of: _userIntefacerStyle) { value in
             if let style = UIUserInterfaceStyle(rawValue: value) {

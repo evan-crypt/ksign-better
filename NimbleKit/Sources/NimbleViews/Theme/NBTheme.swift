@@ -90,14 +90,26 @@ struct NBThemeWash: View {
 	var colors: [Color]
 	var dark: Bool
 	
+	@AppStorage(NBMotion.animationsKey) private var _animations: Bool = true
+	@AppStorage(NBMotion.livingKey) private var _living: Bool = true
+	@Environment(\.accessibilityReduceMotion) private var _reduceMotion
+	
+	private var _isLiving: Bool {
+		_animations && _living && !_reduceMotion && !ProcessInfo.processInfo.isLowPowerModeEnabled
+	}
+	
 	var body: some View {
+		let fade = _isLiving ? 0.5 : 1.0
 		ZStack {
 			Color(uiColor: dark ? .black : .systemGroupedBackground)
 			LinearGradient(
-				colors: colors.map { $0.opacity(dark ? 0.32 : 0.22) },
+				colors: colors.map { $0.opacity((dark ? 0.32 : 0.22) * fade) },
 				startPoint: .topLeading,
 				endPoint: .bottomTrailing
 			)
+			if _isLiving {
+				NBAurora(colors: colors, strength: dark ? 0.34 : 0.28)
+			}
 			LinearGradient(
 				colors: [.clear, Color(uiColor: dark ? .black : .systemGroupedBackground).opacity(0.55)],
 				startPoint: .top,
