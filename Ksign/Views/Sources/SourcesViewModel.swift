@@ -21,6 +21,10 @@ final class SourcesViewModel: ObservableObject {
 	var isFinished = true
 	@Published var sources: [AltSource: ASRepository] = [:]
 	
+	func repoURL(for appId: String) -> URL? {
+		sources.first { $0.value.apps.contains { $0.currentUniqueId == appId } }?.key.sourceURL
+	}
+	
 	func fetchSources(_ sources: FetchedResults<AltSource>, refresh: Bool = false, batchSize: Int = 4) async {
 		guard isFinished else { return }
 		

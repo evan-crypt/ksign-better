@@ -20,6 +20,7 @@ class IPADownloadManager: NSObject, ObservableObject {
     }
     
     private var urlSession: URLSession!
+    fileprivate var webDownloads: [ObjectIdentifier: WebDownload] = [:]
     private var activeDownloads: [Int: String] = [:] // taskIdentifier -> downloadItem.id
     
     override init() {
@@ -37,7 +38,7 @@ class IPADownloadManager: NSObject, ObservableObject {
     }
 
     func isIPAFile(_ url: URL) -> Bool {
-        return url.pathExtension.lowercased() == "ipa"
+        return ["ipa", "tipa"].contains(url.pathExtension.lowercased())
     }
 
     func loadDownloadedIPAs() {
@@ -112,6 +113,13 @@ class IPADownloadManager: NSObject, ObservableObject {
     
     
     func cancelDownload(_ item: DownloadItem) {
+        if let entry = webDownloads.first(where: { $0.value.itemId == item.id }) {
+            let download = entry.value.download
+            webDownloads[entry.key] = nil
+            downloadItems.removeAll { $0.id == item.id }
+            DispatchQueue.main.async { download.cancel(nil) }
+            return
+        }
         urlSession.getAllTasks { tasks in
             if let task = tasks.first(where: { task in
                 self.activeDownloads[task.taskIdentifier] == item.id.uuidString
@@ -248,5 +256,81 @@ extension IPADownloadManager: URLSessionDownloadDelegate {
             }
         }
         activeDownloads.removeValue(forKey: task.taskIdentifier)
+    }
+}
+
+
+// MARK: - Browser downloads
+
+final class WebDownload {
+    let download: WKDownload
+    let started: (String) -> Void
+    var itemId: UUID?
+    var file: URL?
+    var watch: NSKeyValueObservation?
+    
+    init(_ download: WKDownload, started: @escaping (String) -> Void) {
+        self.download = download
+        self.started = started
+    }
+}
+
+extension IPADownloadManager: WKDownloadDelegate {
+    /// Keeps site logins
+    @MainActor
+    func add(_ download: WKDownload, started: @escaping (String) -> Void) {
+        webDownloads[ObjectIdentifier(download)] = WebDownload(download, started: started)
+        download.delegate = self
+    }
+    
+    func download(_ download: WKDownload, decideDestinationUsing response: URLResponse, suggestedFilename: String, completionHandler: @escaping @MainActor @Sendable (URL?) -> Void) {
+        let folder = URL.documentsDirectory.appendingPathComponent("Downloads")
+        try? FileManager.default.createDirectoryIfNeeded(at: folder)
+        let file = IncomingFile.freeName((suggestedFilename as NSString).lastPathComponent, in: folder)
+        let item = DownloadItem(
+            title: file.lastPathComponent,
+            url: response.url ?? file,
+            localPath: file,
+            isFinished: false,
+            progress: 0,
+            totalBytes: max(response.expectedContentLength, 0),
+            bytesDownloaded: 0
+        )
+        downloadItems.insert(item, at: 0)
+        
+        let entry = webDownloads[ObjectIdentifier(download)]
+        entry?.itemId = item.id
+        entry?.file = file
+        entry?.watch = download.progress.observe(\.fractionCompleted) { [weak self] progress, _ in
+            let part = progress.fractionCompleted
+            let bytes = progress.completedUnitCount
+            DispatchQueue.main.async {
+                guard let self, let index = self.downloadItems.firstIndex(where: { $0.id == item.id }) else { return }
+                self.downloadItems[index].progress = part
+                self.downloadItems[index].bytesDownloaded = bytes
+            }
+        }
+        entry?.started(file.lastPathComponent)
+        completionHandler(file)
+    }
+    
+    func downloadDidFinish(_ download: WKDownload) {
+        let entry = webDownloads.removeValue(forKey: ObjectIdentifier(download))
+        downloadItems.removeAll { $0.id == entry?.itemId }
+        loadDownloadedIPAs()
+        
+        if let file = entry?.file, !isIPAFile(file) {
+            UIAlertController.showAlertWithOk(
+                title: .localized("Saved to Files"),
+                message: .localized("%@ isn't an IPA. It's in the Downloads folder of the Files tab.", arguments: file.lastPathComponent)
+            )
+        }
+    }
+    
+    func download(_ download: WKDownload, didFailWithError error: Error, resumeData: Data?) {
+        guard let entry = webDownloads.removeValue(forKey: ObjectIdentifier(download)) else { return }
+        downloadItems.removeAll { $0.id == entry.itemId }
+        if let file = entry.file { try? FileManager.default.removeItem(at: file) }
+        UIAlertController.showAlertWithOk(title: .localized("Download Failed"), message: error.localizedDescription)
     }
 }

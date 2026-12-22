@@ -43,6 +43,8 @@ struct BulkSigningView: View {
 	@State private var _stageIcon: UIImage?
 	@State private var _doneCount = 0
 	@State private var _errors: [String] = []
+	@State private var _installAfter = false
+	@State private var _signedIds: [String] = []
 	var apps: [AppInfoPresentable]
 
 	init(apps: [AppInfoPresentable]) {
@@ -75,12 +77,25 @@ struct BulkSigningView: View {
 			}
 			.safeAreaInset(edge: .bottom) {
 				if !_isSigning {
-					Button {
-						_start()
-					} label: {
-						NBSheetButton(title: .localized("Start Signing"))
+					VStack(spacing: 0) {
+						Button {
+							_start(install: true)
+						} label: {
+							NBSheetButton(title: .localized("Sign & Install All"))
+						}
+						.buttonStyle(NBPressStyle())
+						
+						Button {
+							_start(install: false)
+						} label: {
+							Text(.localized("Only Sign"))
+								.font(.subheadline.weight(.semibold))
+								.frame(maxWidth: .infinity)
+								.padding(.vertical, 10)
+								.contentShape(Rectangle())
+						}
+						.buttonStyle(NBPressStyle())
 					}
-					.buttonStyle(NBPressStyle())
 				}
 			}
 			.toolbar {
@@ -252,7 +267,7 @@ extension BulkSigningView {
 		}
 	}
 
-	private func _start() {
+	private func _start(install: Bool) {
 		guard !_isSigning else { return }
 		let canSign = _selectedCert() != nil || _configs.allSatisfy { $0.options.doAdhocSigning || $0.options.onlyModify }
 		guard canSign else {
@@ -269,6 +284,8 @@ extension BulkSigningView {
 		_stageIcon = _configs.first.flatMap { $0.icon ?? SignStageView.icon(for: $0.app) }
 		_doneCount = 0
 		_errors = []
+		_signedIds = []
+		_installAfter = install
 		_phase = .working
 		_isSigning = true
 		
@@ -277,7 +294,8 @@ extension BulkSigningView {
 				config.app,
 				using: config.options,
 				icon: config.icon,
-				certificate: _selectedCert()
+				certificate: _selectedCert(),
+				signed: { _signedIds.append($0) }
 			) { [self] error in
 				if let error {
 					let name = config.app.name ?? .localized("Unknown")
@@ -308,7 +326,7 @@ extension BulkSigningView {
 	}
 	
 	private func _close() {
-		NotificationCenter.default.post(name: NSNotification.Name("ksign.bulkSigningFinished"), object: nil)
+		NotificationCenter.default.post(name: NSNotification.Name("ksign.bulkSigningFinished"), object: _installAfter ? _signedIds : nil)
 		dismiss()
 	}
 }

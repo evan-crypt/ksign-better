@@ -16,6 +16,8 @@ struct DownloaderView: View {
     
     @State private var selectedItem: DownloadItem?
     @State private var webViewURL: URL?
+    @State private var _isBrowsing = false
+    @State private var _isSharing = false
     @State private var shareItems: [Any] = []
     @State private var showDocumentPicker = false
     @State private var fileToExport: URL?
@@ -83,6 +85,22 @@ struct DownloaderView: View {
             }
             .searchable(text: $_searchText, placement: .platform())
             .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button {
+                        _isSharing = true
+                    } label: {
+                        Image(systemName: "wifi")
+                    }
+                    .accessibilityLabel(Text(.localized("Wi-Fi Transfer")))
+                }
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button {
+                        _isBrowsing = true
+                    } label: {
+                        Image(systemName: "safari")
+                    }
+                    .accessibilityLabel(Text(.localized("Browser")))
+                }
                 NBToolbarButton(
                     "Add",
                     systemImage: "plus",
@@ -98,7 +116,13 @@ struct DownloaderView: View {
                 downloadManager.loadDownloadedIPAs()
             }
             .fullScreenCover(item: $webViewURL) { url in
-                webViewSheet(url: url)
+                BrowserView(downloads: downloadManager, start: url)
+            }
+            .fullScreenCover(isPresented: $_isBrowsing) {
+                BrowserView(downloads: downloadManager)
+            }
+            .sheet(isPresented: $_isSharing) {
+                WiFiView()
             }
             .sheet(isPresented: $showDocumentPicker) {
                 documentPickerSheet
@@ -132,13 +156,6 @@ private extension DownloaderView {
             
             Button("Cancel", role: .cancel) {}
         }
-    }
-    
-    func webViewSheet(url: URL) -> some View {
-        WebViewSheet(
-            downloadManager: downloadManager,
-            url: url,
-        )
     }
     
     @ViewBuilder

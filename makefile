@@ -1,6 +1,7 @@
 NAME := Ksign
 PLATFORM := iphoneos
 SCHEMES := Ksign
+BUILD_NUMBER ?= 1
 TMP := $(TMPDIR)/$(NAME)
 STAGE := $(TMP)/stage
 APP := $(TMP)/Build/Products/Release-$(PLATFORM)
@@ -28,6 +29,7 @@ $(SCHEMES): deps
 	    -sdk $(PLATFORM) \
 	    -derivedDataPath $(TMP) \
 	    -skipPackagePluginValidation \
+	    CURRENT_PROJECT_VERSION=$(BUILD_NUMBER) \
 	    CODE_SIGNING_ALLOWED=NO \
 	    ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES=NO
 

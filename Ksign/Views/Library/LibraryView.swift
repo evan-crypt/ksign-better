@@ -19,6 +19,7 @@ struct LibraryView: View {
 	@State private var _selectedAppDylibsPresenting: AnyApp?
 	@State private var _isBulkSigningPresenting = false
     @State private var _isBulkInstallingPresenting = false
+	@State private var _installIds: [String] = []
 	@State private var _isImportingPresenting = false
 	@State private var _isDownloadingPresenting = false
 
@@ -232,7 +233,9 @@ struct LibraryView: View {
                 DylibsView(app: app.base)
 					.compatNavigationTransition(id: app.base.uuid ?? "", ns: _namespace)
 			}
-			.fullScreenCover(isPresented: $_isBulkSigningPresenting) {
+			.fullScreenCover(isPresented: $_isBulkSigningPresenting, onDismiss: {
+				if !_installIds.isEmpty { _isBulkInstallingPresenting = true }
+			}) {
 				BulkSigningView(apps: _selectedApps.compactMap { id in
 					(_importedApps.first(where: { $0.uuid == id }) as AppInfoPresentable?)
 					?? (_signedApps.first(where: { $0.uuid == id }) as AppInfoPresentable?)
@@ -240,10 +243,11 @@ struct LibraryView: View {
 				.compatNavigationTransition(id: _selectedApps.joined(separator: ","), ns: _namespace)
 				.onReceive(NotificationCenter.default.publisher(for: NSNotification.Name("ksign.bulkSigningFinished"))) { notification in
 					_selectedTab = 1
+					_installIds = notification.object as? [String] ?? []
 				}
 			}
-            .sheet(isPresented: $_isBulkInstallingPresenting) {
-                BulkInstallPreviewView(apps: _selectedApps.compactMap { id in
+            .sheet(isPresented: $_isBulkInstallingPresenting, onDismiss: { _installIds = [] }) {
+                BulkInstallPreviewView(apps: (_installIds.isEmpty ? Array(_selectedApps) : _installIds).compactMap { id in
                     (_importedApps.first(where: { $0.uuid == id }) as AppInfoPresentable?)
                     ?? (_signedApps.first(where: { $0.uuid == id }) as AppInfoPresentable?)
                 })
@@ -281,7 +285,7 @@ struct LibraryView: View {
 				}
 			}
 			.onReceive(NotificationCenter.default.publisher(for: NSNotification.Name("feather.installApp"))) { notification in
-                if let app = _signedApps.first {
+                if !SignLink.shared.isActive, let app = _signedApps.first {
                     _selectedInstallAppPresenting = AnyApp(base: app)
 				}
 			}

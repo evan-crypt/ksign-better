@@ -61,6 +61,8 @@ extension LibraryInfoView {
 			if let date = app.date {
 				_infoCell(.localized("Date Added"), desc: date.formatted())
 			}
+			
+			_sourceCell(app.source)
 		}
 	}
 	
@@ -93,6 +95,30 @@ extension LibraryInfoView {
 			NavigationLink(.localized("Dylibs")) {
 				SigningDylibView(app: app, options: .constant(nil))
 			}
+		}
+	}
+	
+	@ViewBuilder
+	private func _sourceCell(_ url: URL?) -> some View {
+		if let url {
+			let repo = Storage.shared.getSources().first { $0.sourceURL == url }
+			LabeledContent(String.localized("Source")) {
+				VStack(alignment: .trailing, spacing: 2) {
+					Text(repo?.name ?? url.host ?? url.absoluteString)
+					Text(url.absoluteString)
+						.font(.caption2)
+						.foregroundStyle(.secondary)
+						.lineLimit(2)
+						.multilineTextAlignment(.trailing)
+				}
+			}
+			.contextMenu {
+				Button(.localized("Copy"), systemImage: "doc.on.clipboard") {
+					UIPasteboard.general.string = url.absoluteString
+				}
+			}
+		} else {
+			_infoCell(.localized("Source"), desc: .localized("File or older import"))
 		}
 	}
 	

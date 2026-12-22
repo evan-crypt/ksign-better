@@ -45,6 +45,9 @@ class Download: Identifiable, @unchecked Sendable, ObservableObject {
 	let url: URL
 	let fileName: String
 	let onlyArchiving: Bool
+	var source: URL?
+	var importedId: String?
+	var signAfter = false
     
     init(
 		id: String,
@@ -87,14 +90,18 @@ class DownloadManager: NSObject, ObservableObject {
     
     func startDownload(
 		from url: URL,
-		id: String = UUID().uuidString
+		id: String = UUID().uuidString,
+		sign: Bool = false
 	) -> Download {
         if let existingDownload = downloads.first(where: { $0.url == url }) {
+            if sign { existingDownload.signAfter = true }
             resumeDownload(existingDownload)
             return existingDownload
         }
         print(id)
 		let download = Download(id: id, url: url)
+		download.signAfter = sign
+		download.source = SourcesViewModel.shared.repoURL(for: id) ?? url
         
         let task = _session.downloadTask(with: url)
         download.task = task
@@ -194,6 +201,16 @@ extension DownloadManager: URLSessionDownloadDelegate {
 				}
 				if err == nil {
 					self._notifyDownloadCompleted(fileName: url.lastPathComponent)
+				}
+				if let dl, dl.signAfter {
+					if err == nil, let id = dl.importedId {
+						SignLink.shared.sign(id)
+					} else {
+						UIAlertController.showAlertWithOk(
+							title: .localized("Error"),
+							message: .localized("That link didn't give a working IPA file.")
+						)
+					}
 				}
 				completion(err)
 			}

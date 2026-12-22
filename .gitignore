@@ -3,4 +3,5 @@ packages
 Payload
 *UserInterfaceState.xcuserstate
 xcuserdata/
-depsKsign/Resources/FilePickerFixer.fpf
+deps
+Ksign/Resources/FilePickerFixer.fpf

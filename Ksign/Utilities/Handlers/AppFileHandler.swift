@@ -16,6 +16,7 @@ final class AppFileHandler: NSObject, @unchecked Sendable {
 	private let _fileManager = FileManager.default
 	private let _uuid = UUID().uuidString
 	private let _uniqueWorkDir: URL
+	var uuid: String { _uuid }
 	var uniqueWorkDirPayload: URL?
 
 	private var _ipa: URL
@@ -148,6 +149,7 @@ final class AppFileHandler: NSObject, @unchecked Sendable {
 		
 		Storage.shared.addImported(
 			uuid: _uuid,
+			source: _download?.source,
 			appName: bundle?.name,
 			appIdentifier: bundle?.bundleIdentifier,
 			appVersion: bundle?.version,
