@@ -284,6 +284,12 @@ extension DownloadManager: URLSessionDownloadDelegate {
 			if let index = self.getDownloadIndex(by: download.id) {
 				self.downloads.remove(at: index)
 			}
+			if download.signAfter, (error as? URLError)?.code != .cancelled {
+				UIAlertController.showAlertWithOk(
+					title: .localized("Download Failed"),
+					message: error?.localizedDescription
+				)
+			}
 		}
     }
     

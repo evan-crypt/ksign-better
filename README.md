@@ -1,42 +1,108 @@
+<div align="center">
 
-<img src="https://github.com/user-attachments/assets/986892f9-c32f-448d-a24e-ba8659203fbf" height="200">
+<img src="docs/logo.png" width="128" alt="Ksign Better logo: a K made from a fountain pen and its ink">
 
-# Ksign 
-[![GitHub Release](https://img.shields.io/github/v/release/nyasami/ksign?style=for-the-badge&color=3c94fc)](https://github.com/nyasami/ksign/releases/latest) 
-[![GitHub Downloads (all assets, all releases)](https://img.shields.io/github/downloads/nyasami/ksign/total?style=for-the-badge&color=6bc563)](https://github.com/nyasami/ksign/releases)
+# Ksign Better
 
-Yet another codesigning app, have you ever wondered what if Feather and Esign had a child?
+Sign and install IPAs right on your iPhone or iPad, with pride themes and a pixel cat.
 
-## Why?
-Since Esign is end of service so people been moving to other signing apps, but Esign was a really big part of the community, so with the help of Feather as the base app, I tried to recreate Esign as close as possible so you guys can easier to get familiar and less app switching for smooth sideloading.
+[![Latest release](https://img.shields.io/github/v/release/evan-crypt/ksign-better?style=for-the-badge&label=Release&color=9f6bff)](https://github.com/evan-crypt/ksign-better/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/evan-crypt/ksign-better/total?style=for-the-badge&label=Downloads&color=ff86c3)](https://github.com/evan-crypt/ksign-better/releases)
+[![Build](https://img.shields.io/github/actions/workflow/status/evan-crypt/ksign-better/build.yml?branch=main&style=for-the-badge&label=Build)](https://github.com/evan-crypt/ksign-better/actions/workflows/build.yml)
+[![License](https://img.shields.io/github/license/evan-crypt/ksign-better?style=for-the-badge&label=License&color=3d86ff)](LICENSE)
 
-Another reason is this app was built specifically for Khoindvn to share his certificates, allowing more people to access to sideloading without even have to buy a certificate!
+**[Download the IPA](https://github.com/evan-crypt/ksign-better/releases/latest/download/Ksign.ipa)** · [All releases](https://github.com/evan-crypt/ksign-better/releases) · [Report a bug](https://github.com/evan-crypt/ksign-better/issues)
+
+<img src="docs/icons.png" width="620" alt="Eight pride versions of the app icon">
+
+</div>
+
+## What it is
+
+Ksign Better is a fork of [Ksign](https://github.com/Nyasami/Ksign), which is itself built on [Feather](https://github.com/claration/Feather). It keeps everything Ksign does and adds more ways to get apps in, sign them and make the app yours.
+
+You need iOS or iPadOS 16 or later, and your own signing certificate (a `.p12` and a `.mobileprovision`). None is included.
+
+## Features
+
+### Get apps in
+- Built-in browser that remembers your logins and catches IPA downloads and install links
+- Wi-Fi transfer: open a page on your computer, type the code, drop your files
+- Open IPAs and tweaks from Telegram, Files, Safari and other apps
+- AltStore-style sources, with favorites pinned to the top
+
+### Sign and install
+- Sign one app or a whole batch, then install them all in one go
+- Tweaks library with an auto-add switch for each tweak
+- Fix for the broken file picker in signed apps
+- Custom name, bundle ID, icon, entitlements and more
+- Signing history, and a warning before your certificate expires
+
+### Keep things safe
+- Back up and restore the data of your signed apps ([limits below](#app-data-backup))
+- Back up your settings and sources
+- Face ID lock with no passcode fallback
+- Update checks inside the app
+
+### Make it yours
+- Rainbow, Bisexual, Trans, Pansexual, Lesbian, Nonbinary, Asexual, Progress and Femboy themes
+- Matching app icons for most of them
+- Pixel pets that walk around the screen
+- :3 mode, confetti and animations, all optional
+
+## Install
+
+1. Download [`Ksign.ipa`](https://github.com/evan-crypt/ksign-better/releases/latest/download/Ksign.ipa).
+2. Sign and install it with the signing app or computer tool you already use.
+3. Open Ksign and add your certificate in **Settings > Certificates**.
+
+To update later, go to **Settings > Updates**. Sign the new version with the same certificate and bundle ID so it installs over the old one and keeps your data.
+
+## Links for websites
+
+| Link | What it does |
+| --- | --- |
+| `ksign://source/https://example.com/repo.json` | Adds a source |
+| `ksign://install/https://example.com/app.ipa` | Downloads an app to the Library |
+| `ksign://sign/https://example.com/app.ipa` | Downloads an app and opens the signing screen |
+
+Only `https://` addresses work. Nothing is signed until you tap the button.
+
+## App data backup
+
+iOS decides which apps' data can be read, so this doesn't work for every app.
+
+| How the app was signed | What gets backed up |
+| --- | --- |
+| Development certificate (`get-task-allow`) | All data |
+| Any certificate, with iTunes File Sharing turned on | Documents only |
+| Anything else, including App Store apps | Nothing |
+
+It also needs a pairing file and [LocalDevVPN](https://apps.apple.com/us/app/localdevvpn/id6755608044), the same setup as the idevice install method. Logins saved in the keychain can't be copied, so you may have to sign in again after restoring.
+
+## Build it yourself
+
+You need a Mac with Xcode 26.
+
+```sh
+git clone --recursive https://github.com/evan-crypt/ksign-better
+cd ksign-better
+make -C FilePickerFixer build/FilePickerFixer.dylib CFLAGS="-fobjc-arc -Os -Wall"
+make
+```
+
+The unsigned IPA ends up in `packages/Ksign.ipa`. No Mac? Fork the repo and turn on GitHub Actions: every push builds an IPA, and pushes to `main` publish a release.
 
 ## Help
-You can create your Issue at [Issue](https://github.com/Nyasami/Ksign-public/issues), this will also be the place for you to request a new feature so feel free to make one!
 
-You can also join Ksign Discord [here](https://discord.gg/sfbZfQzVdQ) for better communication.
+Open an [issue](https://github.com/evan-crypt/ksign-better/issues) for bugs and ideas. Include your iOS version, your Ksign build number (**Settings > Updates**) and the steps that cause the problem.
 
-## Download
-Go to [Releases](https://github.com/Nyasami/Ksign-public/releases) and download the newest ipa from there.
+## Credits
 
-## Star History
+- [Nyasami](https://github.com/Nyasami/Ksign) for Ksign
+- [claration](https://github.com/claration/Feather) for Feather
+- [Zsign](https://github.com/khcrysalis/Zsign-Package) for the signing engine
+- [idevice](https://github.com/jkcoxson/idevice) for talking to the device
+- [FilePickerFixer](https://github.com/VoidyWay/FilePickerFixer) by VoidyWay (AGPL-3.0)
 
-<a href="https://www.star-history.com/?repos=nyasami%2Fksign&type=date&legend=top-left">
- <picture>
-   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=nyasami/ksign&type=date&theme=dark&legend=top-left&sealed_token=qF8r8F35jlacPKoDFdro6gYpDDUbVGloo-UPsBBqrAufefIWUZ7MY_TmH4j_UB2ailJBO_OYzkYV-jye9GlGJR-PfMID-XHRW52SHl--bD976zJlaiDwOA" />
-   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/chart?repos=nyasami/ksign&type=date&legend=top-left&sealed_token=qF8r8F35jlacPKoDFdro6gYpDDUbVGloo-UPsBBqrAufefIWUZ7MY_TmH4j_UB2ailJBO_OYzkYV-jye9GlGJR-PfMID-XHRW52SHl--bD976zJlaiDwOA" />
-   <img alt="Star History Chart" src="https://api.star-history.com/chart?repos=nyasami/ksign&type=date&legend=top-left&sealed_token=qF8r8F35jlacPKoDFdro6gYpDDUbVGloo-UPsBBqrAufefIWUZ7MY_TmH4j_UB2ailJBO_OYzkYV-jye9GlGJR-PfMID-XHRW52SHl--bD976zJlaiDwOA" />
- </picture>
-</a>
-
-## Special thanks
-- Feather by [claration](https://github.com/claration/Feather)  
-
-- Product manager Khoindvn
-
-- And you! for using the app ❤️
-
-## Disclaimer
-
-This project is maintained here, on GitHub. Releases are distributed here, on GitHub. We do not currently have a project website outside of this repository. Please make sure to avoid any sites that host our software as they are often malicious and are there to mislead to user.
+Ksign Better is [GPL-3.0](LICENSE). Only download it from this repository. Copies on other sites may have been changed.
