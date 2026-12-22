@@ -47,7 +47,7 @@ extension ServerInstaller {
 }
 
 extension ServerInstaller {
-	static func getLocalAddress() -> String? {
+	static func getLocalAddress(on names: Set<String> = ["en0", "pdp_ip0"]) -> String? {
 		var address: String?
 		var ifaddr: UnsafeMutablePointer<ifaddrs>?
 		
@@ -60,7 +60,7 @@ extension ServerInstaller {
 				if addrFamily == UInt8(AF_INET) {
 					
 					let name = String(cString: interface.ifa_name)
-					if name == "en0" || name == "pdp_ip0" {
+					if names.contains(name) {
 						
 						var hostname = [CChar](repeating: 0, count: Int(NI_MAXHOST))
 						if getnameinfo(interface.ifa_addr, socklen_t(interface.ifa_addr.pointee.sa_len),

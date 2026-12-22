@@ -43,8 +43,12 @@ struct FeatherApp: App {
 			.onReceive(accentColorManager.objectWillChange) { _ in
 				accentColorManager.updateGlobalTintColor()
 			}
+			.onReceive(NotificationCenter.default.publisher(for: NSNotification.Name("feather.installApp"))) { _ in
+				SignLink.shared.install()
+			}
 			.onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
 				CertExpiry.schedule()
+				Updater.shared.autoCheck()
 				DispatchQueue.global(qos: .utility).async { ServerCert.checkHost() }
 			}
 			.onAppear {
@@ -68,21 +72,24 @@ struct FeatherApp: App {
 			{
 				_ = DownloadManager.shared.startDownload(from: downloadURL, id: "FeatherManualDownload_\(UUID().uuidString)")
 			}
-		} else {
-			if url.pathExtension == "ipa" || url.pathExtension == "tipa" {
-				if FileManager.default.isFileFromFileProvider(at: url) {
-					guard url.startAccessingSecurityScopedResource() else { return }
-					FR.handlePackageFile(url) { _ in }
-				} else {
-					FR.handlePackageFile(url) { _ in }
-				}
-				
-				return
-			}
 			
+			if
+				let fullPath = url.validatedScheme(after: "/sign/"),
+				let downloadURL = URL(string: fullPath)
+			{
+				_ = DownloadManager.shared.startDownload(
+					from: downloadURL,
+					id: "FeatherManualDownload_\(UUID().uuidString)",
+					sign: true
+				)
+			}
+		} else {
             if url.pathExtension == "ksign" {
                 UIAlertController.showAlertWithOk(title: .localized("Error"), message: .localized("Ksign certificate file (.ksign) is now unsupported from v1.5.1, please refer to use .p12 and .mobileprovision instead."))
+                return
             }
+            
+            if url.isFileURL { IncomingFile.open(url) }
 		}
 	}
 	

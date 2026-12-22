@@ -90,7 +90,7 @@ struct AboutNyaView: View {
 				.bold()
 				.nbThemedText()
 
-			Text(verbatim: "Ksign Better • \(Bundle.main.version)")
+			Text(verbatim: "Ksign Better • \(Bundle.main.version) (\(Updater.build))")
 				.font(.footnote)
 				.foregroundStyle(.secondary)
 
@@ -108,7 +108,7 @@ struct AboutNyaView: View {
 	private func _showWhatsNew() {
 		UIAlertController.showAlertWithOk(
 			title: .localized("What's New in Ksign Better"),
-			message: .localized("- Pride and Femboy themes\n- :3 Mode, confetti and haptic boops\n- Pixel cat that wanders the screen\n- File picker fix for signed apps\n- Signing history\n- Certificate expiry warnings\n- Library sorting\n- Backup & Restore"),
+			message: .localized("- Built-in browser that keeps your logins\n- Wi-Fi transfer from a computer\n- Sign & Install All\n- App data backup\n- Update checks inside the app\n- Open IPAs and tweaks from any app\n- Pinned sources, and app sources in Get Info\n- ksign://sign links\n- New logo and app icons"),
 			isCancel: true
 		)
 	}

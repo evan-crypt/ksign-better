@@ -59,6 +59,7 @@ protocol AppInfoPresentable {
 	var date: Date? { get }
 	var icon: String? { get }
 	var uuid: String? { get }
+	var source: URL? { get }
 	var isSigned: Bool { get }
 	
 }

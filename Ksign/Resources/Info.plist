@@ -20,6 +20,8 @@
 			<key>LSItemContentTypes</key>
 			<array>
 				<string>nya.asami.ipa</string>
+				<string>com.apple.itunes.ipa</string>
+				<string>com.apple.iphone.package-archive</string>
 			</array>
 		</dict>
 		<dict>
@@ -48,6 +50,20 @@
 			<key>LSItemContentTypes</key>
 			<array>
 				<string>nya.asami.ksign.cert</string>
+			</array>
+		</dict>
+		<dict>
+			<key>CFBundleTypeName</key>
+			<string>Any File</string>
+			<key>CFBundleTypeRole</key>
+			<string>Viewer</string>
+			<key>LSHandlerRank</key>
+			<string>Alternate</string>
+			<key>LSItemContentTypes</key>
+			<array>
+				<string>public.data</string>
+				<string>public.archive</string>
+				<string>public.zip-archive</string>
 			</array>
 		</dict>
 	</array>
@@ -150,6 +166,15 @@
 				<key>CFBundleIconFiles</key>
 				<array>
 					<string>pride_trans</string>
+				</array>
+				<key>UIPrerenderedIcon</key>
+				<false/>
+			</dict>
+			<key>classic</key>
+			<dict>
+				<key>CFBundleIconFiles</key>
+				<array>
+					<string>classic</string>
 				</array>
 				<key>UIPrerenderedIcon</key>
 				<false/>
@@ -297,5 +322,7 @@
 			</dict>
 		</dict>
 	</array>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Ksign uses your local network to receive files from your computer during a Wi-Fi transfer.</string>
 </dict>
 </plist>

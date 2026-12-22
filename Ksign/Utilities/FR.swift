@@ -27,7 +27,8 @@ enum FR {
 				try await handler.move()
 				try await handler.addToDatabase()
                 
-                                try? await handler.clean()
+				try? await handler.clean()
+				download?.importedId = handler.uuid
 				await MainActor.run {
 					completion(nil)
 				}
@@ -45,6 +46,7 @@ enum FR {
 		using options: Options,
 		icon: UIImage?,
 		certificate: CertificatePair?,
+		signed: ((String) -> Void)? = nil,
 		completion: @escaping (Error?) -> Void
 	) {
 		let record = SigningHistory.record(for: app, certificate: options.onlyModify ? nil : certificate)
@@ -64,6 +66,7 @@ enum FR {
 				await MainActor.run {
 					SigningHistory.shared.add(record)
 					Celebrate.fire()
+					signed?(handler.uuid)
 					completion(nil)
 				}
 			} catch {

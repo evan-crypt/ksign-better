@@ -13,12 +13,13 @@ import NimbleViews
 // MARK: - View
 struct SourcesView: View {
 	@StateObject var viewModel = SourcesViewModel.shared
+	@ObservedObject private var _pins = PinnedSources.shared
 	@State private var _isAddingPresenting = false
 	@State private var _addingSourceLoading = false
 	@State private var _searchText = ""
 	
 	private var _filteredSources: [AltSource] {
-		_sources.filter { _searchText.isEmpty || ($0.name?.localizedCaseInsensitiveContains(_searchText) ?? false) }
+		_pins.sort(_sources.filter { _searchText.isEmpty || ($0.name?.localizedCaseInsensitiveContains(_searchText) ?? false) })
 	}
 	
 	@FetchRequest(
@@ -60,6 +61,7 @@ struct SourcesView: View {
 					}
 				}
 			}
+			.animation(NBMotion.isOn ? .snappy : nil, value: _pins.ids)
 			.searchable(text: $_searchText, placement: .platform())
             .overlay {
                 if _filteredSources.isEmpty {

@@ -10,6 +10,7 @@ import NimbleViews
 
 // MARK: - View
 struct SettingsView: View {
+    @ObservedObject private var _updater = Updater.shared
     @AppStorage("feather.selectedCert") private var _storedSelectedCert: Int = 0
     @FetchRequest(
         entity: CertificatePair.entity(),
@@ -39,6 +40,23 @@ struct SettingsView: View {
 							subtitle: .localized("Ksign Better • About & Credits"),
 							iconUrl: KsignBetter.avatar
 						)
+					}
+				}
+				
+				if let release = _updater.release {
+					Section {
+						NavigationLink(destination: UpdateView()) {
+							Label {
+								VStack(alignment: .leading, spacing: 2) {
+									Text(.localized("Update Available")).fontWeight(.semibold)
+									Text(verbatim: "Ksign \(release.version) (\(release.build))")
+										.font(.footnote)
+										.foregroundStyle(.secondary)
+								}
+							} icon: {
+								Image(systemName: "arrow.down.circle.fill")
+							}
+						}
 					}
 				}
 				
@@ -99,6 +117,9 @@ struct SettingsView: View {
 					NavigationLink(destination: AppFeaturesView()) {
                         Label(.localized("App Features"), systemImage: "sparkles")
                     }
+                    NavigationLink(destination: UpdateView()) {
+                        Label(.localized("Updates"), systemImage: "arrow.down.circle")
+                    }
                     NavigationLink(destination: LogsView(manager: LogsManager.shared)) {
                         Label(.localized("Logs"), systemImage: "apple.terminal")
                     }
@@ -115,6 +136,9 @@ struct SettingsView: View {
                 NBSection(.localized("Data")) {
                     NavigationLink(destination: BackupView()) {
                         Label(.localized("Backup & Restore"), systemImage: "externaldrive")
+                    }
+                    NavigationLink(destination: AppDataView()) {
+                        Label(.localized("App Data Backup"), systemImage: "square.stack.3d.up")
                     }
                     NavigationLink(destination: ResetView()) {
                         Label(.localized("Reset"), systemImage: "trash")

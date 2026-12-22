@@ -14,6 +14,7 @@ final class SigningHandler: NSObject {
 	private let _fileManager = FileManager.default
 	private let _uuid = UUID().uuidString
 	private var _movedAppPath: URL?
+	var uuid: String { _uuid }
 	// using uuid string is the best way to find the
 	// app we want to sign, it does not matter what
 	// type of app it is
@@ -158,6 +159,7 @@ final class SigningHandler: NSObject {
 
             Storage.shared.addSigned(
                 uuid: _uuid,
+                source: _app.source,
                 certificate: _options.doAdhocSigning ? nil : appCertificate,
                 appName: bundle?.name,
                 appIdentifier: bundle?.bundleIdentifier,
