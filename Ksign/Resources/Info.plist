@@ -324,5 +324,10 @@
 	</array>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>Ksign uses your local network to receive files from your computer during a Wi-Fi transfer.</string>
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsArbitraryLoadsInWebContent</key>
+		<true/>
+	</dict>
 </dict>
 </plist>
