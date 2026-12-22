@@ -49,6 +49,7 @@ struct FeatherApp: App {
 			.onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
 				CertExpiry.schedule()
 				Updater.shared.autoCheck()
+				Loopback.shared.resume()
 				DispatchQueue.global(qos: .utility).async { ServerCert.checkHost() }
 			}
 			.onAppear {

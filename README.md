@@ -78,7 +78,13 @@ iOS decides which apps' data can be read, so this doesn't work for every app.
 | Any certificate, with iTunes File Sharing turned on | Documents only |
 | Anything else, including App Store apps | Nothing |
 
-It also needs a pairing file and [LocalDevVPN](https://apps.apple.com/us/app/localdevvpn/id6755608044), the same setup as the idevice install method. Logins saved in the keychain can't be copied, so you may have to sign in again after restoring.
+It also needs a pairing file and a WireGuard loopback, the same setup as the idevice install method:
+
+1. Go to **Settings > App Data Backup > Connection Setup** and import your pairing file.
+2. Get [WireGuard](https://apps.apple.com/app/wireguard/id1441195209), then tap **Add Tunnel to WireGuard** and pick it in the share sheet.
+3. Turn the Ksign tunnel on, go back to Ksign and tap **Test Connection**.
+
+The tunnel stays on your device and only works while Ksign is open. LocalDevVPN is no longer on the App Store, but it still works if you have it. Logins saved in the keychain can't be copied, so you may have to sign in again after restoring.
 
 ## Build it yourself
 

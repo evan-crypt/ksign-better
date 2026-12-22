@@ -4,7 +4,6 @@
 //
 
 import Foundation
-import Network
 import IDevice
 import IDeviceSwift
 
@@ -27,8 +26,11 @@ enum AppDataError: LocalizedError {
 	
 	var errorDescription: String? {
 		switch self {
-		case .noPairing: return .localized("Import a pairing file first, in Settings > Installation.")
-		case .noTunnel: return .localized("Can't reach this device. Turn on LocalDevVPN and connect to Wi-Fi, then try again.")
+		case .noPairing: return .localized("Import a pairing file in Connection Setup first.")
+		case .noTunnel:
+			return Loopback.shared.isBusy
+				? String.localized("Another app is using the WireGuard loopback. Close SideStore or similar apps, then reopen Ksign.")
+				: String.localized("Can't reach this device. Turn on the Ksign tunnel in WireGuard and connect to Wi-Fi, then try again.")
 		case .notAllowed: return .localized("iOS doesn't allow access to this app's data.")
 		case .badBackup: return .localized("This isn't a Ksign app data backup.")
 		case .device(let text): return text
@@ -40,7 +42,6 @@ enum AppDataError: LocalizedError {
 final class AppDataLink {
 	typealias Step = (_ files: Int, _ bytes: Int64) -> Void
 	
-	private static let _host = "10.7.0.1"
 	private static let _chunk = 1024 * 1024
 	private static let _skip: Set<String> = ["/Library/Caches", "/Library/SplashBoard"]
 	
@@ -53,7 +54,7 @@ final class AppDataLink {
 			throw AppDataError.noPairing
 		}
 		let isRsd = HeartbeatManager.shared.isRsd
-		guard Self._canReach(isRsd ? 49152 : 62078) else { throw AppDataError.noTunnel }
+		guard Loopback.isUp() else { throw AppDataError.noTunnel }
 		if isRsd { try _openTunnel() } else { try _openProvider() }
 	}
 	
@@ -70,7 +71,7 @@ final class AppDataLink {
 		try Self._check(rp_pairing_file_read(HeartbeatManager.pairingFile(), &pairing))
 		defer { rp_pairing_file_free(pairing) }
 		
-		var address = Self._address(49152)
+		var address = Loopback.address(Loopback.host, 49152)
 		let error = withUnsafePointer(to: &address) {
 			$0.withMemoryRebound(to: idevice_sockaddr.self, capacity: 1) {
 				tunnel_create_rppairing(
@@ -93,33 +94,13 @@ final class AppDataLink {
 		var pairing: OpaquePointer?
 		try Self._check(idevice_pairing_file_read(HeartbeatManager.pairingFile(), &pairing))
 		
-		var address = Self._address(UInt16(LOCKDOWN_PORT))
+		var address = Loopback.address(Loopback.host, UInt16(LOCKDOWN_PORT))
 		let error = withUnsafePointer(to: &address) {
 			$0.withMemoryRebound(to: idevice_sockaddr.self, capacity: 1) {
 				idevice_tcp_provider_new($0, pairing, "Ksign-AppData", &_provider)
 			}
 		}
 		try Self._check(error)
-	}
-	
-	private static func _address(_ port: UInt16) -> sockaddr_in {
-		var address = sockaddr_in()
-		address.sin_family = sa_family_t(AF_INET)
-		address.sin_port = port.bigEndian
-		inet_pton(AF_INET, _host, &address.sin_addr)
-		return address
-	}
-	
-	private static func _canReach(_ port: UInt16) -> Bool {
-		guard let port = NWEndpoint.Port(rawValue: port) else { return false }
-		let link = NWConnection(host: NWEndpoint.Host(_host), port: port, using: .tcp)
-		let wait = DispatchSemaphore(value: 0)
-		link.stateUpdateHandler = { state in
-			if case .ready = state { wait.signal() }
-		}
-		link.start(queue: .global(qos: .userInitiated))
-		defer { link.cancel() }
-		return wait.wait(timeout: .now() + 5) == .success
 	}
 	
 	private static func _check(_ error: UnsafeMutablePointer<IdeviceFfiError>?) throws {

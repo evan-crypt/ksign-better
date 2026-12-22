@@ -108,7 +108,7 @@ struct AboutNyaView: View {
 	private func _showWhatsNew() {
 		UIAlertController.showAlertWithOk(
 			title: .localized("What's New in Ksign Better"),
-			message: .localized("- Built-in browser that keeps your logins\n- Wi-Fi transfer from a computer\n- Sign & Install All\n- App data backup\n- Update checks inside the app\n- Open IPAs and tweaks from any app\n- Pinned sources, and app sources in Get Info\n- ksign://sign links\n- New logo and app icons"),
+			message: .localized("- Built-in browser that keeps your logins\n- Wi-Fi transfer from a computer\n- Sign & Install All\n- App data backup\n- WireGuard loopback instead of LocalDevVPN\n- Update checks inside the app\n- Open IPAs and tweaks from any app\n- Pinned sources, and app sources in Get Info\n- ksign://sign links\n- New logo and app icons"),
 			isCancel: true
 		)
 	}

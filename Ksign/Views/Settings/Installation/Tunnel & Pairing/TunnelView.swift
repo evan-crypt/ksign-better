@@ -14,6 +14,7 @@ struct TunnelView: View {
 	@State private var _isImportingPairingPresenting = false
 	
 	@State var doesHavePairingFile = false
+	@State private var _isTesting = false
 	
 	// MARK: Body
     var body: some View {
@@ -55,12 +56,30 @@ struct TunnelView: View {
 				}
 			}
 			
+			NBSection("WireGuard") {
+				Button(.localized("Get WireGuard"), systemImage: "arrow.down.app") {
+					UIApplication.open("https://apps.apple.com/app/wireguard/id1441195209")
+				}
+				Button(.localized("Add Tunnel to WireGuard"), systemImage: "square.and.arrow.up") {
+					_shareConfig()
+				}
+				Button {
+					_test()
+				} label: {
+					HStack {
+						Label(.localized("Test Connection"), systemImage: "antenna.radiowaves.left.and.right")
+						Spacer()
+						if _isTesting { ProgressView() }
+					}
+				}
+				.disabled(_isTesting)
+			} footer: {
+				Text(.localized("Get WireGuard, tap Add Tunnel and pick WireGuard in the share sheet, then turn the Ksign tunnel on. It never leaves your device and only works while Ksign is open. iOS allows one VPN at a time, so your other VPN turns off."))
+			}
+			
 			NBSection(.localized("Help")) {
 				Button(.localized("Pairing File Guide"), systemImage: "questionmark.circle") {
 					UIApplication.open("https://github.com/claration/Impactor#pairing-file")
-				}
-				Button(.localized("Download LocalDevVPN"), systemImage: "arrow.down.app") {
-					UIApplication.open("https://apps.apple.com/us/app/localdevvpn/id6755608044")
 				}
 			}
 		}
@@ -82,6 +101,28 @@ struct TunnelView: View {
 			}
 		}
     }
+	
+	private func _shareConfig() {
+		do {
+			UIActivityViewController.show(activityItems: [try Loopback.shared.config()])
+		} catch {
+			UIAlertController.showAlertWithOk(title: .localized("Error"), message: error.localizedDescription)
+		}
+	}
+	
+	private func _test() {
+		_isTesting = true
+		Task {
+			let isUp = await Task.detached { Loopback.isUp() }.value
+			_isTesting = false
+			UIAlertController.showAlertWithOk(
+				title: isUp ? String.localized("Connected") : String.localized("Not Connected"),
+				message: isUp
+					? String.localized("The tunnel works.")
+					: AppDataError.noTunnel.localizedDescription
+			)
+		}
+	}
 	
 	@ViewBuilder
 	private func _tunnelInfo() -> some View {

@@ -31,8 +31,8 @@ struct AppDataView: View {
 					Button(.localized("Try Again"), systemImage: "arrow.clockwise") {
 						Task { await _store.load() }
 					}
-					NavigationLink(destination: InstallationView()) {
-						Label(.localized("Installation"), systemImage: "server.rack")
+					NavigationLink(destination: NBList(.localized("Connection")) { TunnelView() }) {
+						Label(.localized("Connection Setup"), systemImage: "network")
 					}
 				}
 			}
